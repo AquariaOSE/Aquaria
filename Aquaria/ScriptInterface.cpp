@@ -629,7 +629,7 @@ Entity *entityOpt(lua_State *L, int slot = 1)
 }
 
 static inline
-Vector getVector(lua_State *L, int slot = 1)
+Vector getVector2(lua_State *L, int slot = 1)
 {
 	Vector v(lua_tonumber(L, slot), lua_tonumber(L, slot+1));
 	return v;
@@ -3669,8 +3669,8 @@ luaFunc(isDemo)
 /// isWithin(float x1, float y1, float x2, float y2, float dist) -> bool!
 luaFunc(isWithin)
 {
-	Vector v1 = getVector(L, 1);
-	Vector v2 = getVector(L, 3);
+	Vector v1 = getVector2(L, 1);
+	Vector v2 = getVector2(L, 3);
 	float dist = lua_tonumber(L, 5);
 
 	Vector d = v2-v1;
@@ -3927,8 +3927,8 @@ luaFunc(createShot)
 {
 	Entity *e = entity(L,2);
 	Entity *t = entityOpt(L, 3);
-	Vector pos = getVector(L, 4);
-	Vector aim = getVector(L, 6);
+	Vector pos = getVector2(L, 4);
+	Vector aim = getVector2(L, 6);
 
 	Shot *s = game->fireShot(getString(L, 1), e, t, pos, aim);
 
@@ -5610,17 +5610,16 @@ luaFunc(isPlat)
 	luaReturnBool(v);
 }
 
-/// createEntity(string type, string name = "", int x = 0, int y = 0) -> Entity|NoObj
+/// createEntity(string type, string name = "", float x = 0, float y = 0) -> Entity|NoObj
 luaFunc(createEntity)
 {
 	std::string type = getString(L, 1);
 	std::string name;
 	if (lua_isstring(L, 2))
 		name = lua_tostring(L, 2);
-	int x = lua_tointeger(L, 3); // FIXME: float truncation! Fixing this may have side effects, leaving this as-is until i'm certain -- FG
-	int y = lua_tointeger(L, 4);
+	Vector pos = getVector2(L, 3);
 
-	Entity *e = game->createEntityTemp(type.c_str(), Vector(x, y), true);
+	Entity *e = game->createEntityTemp(type.c_str(), pos, true);
 	if(e && !name.empty())
 		e->setName(name);
 
@@ -8487,7 +8486,7 @@ luaFunc(entity_isPositionInRange)
 {
 	Entity *e = entity(L);
 	bool v = false;
-	Vector pos = getVector(L, 2);
+	Vector pos = getVector2(L, 2);
 	if (e)
 	{
 		v = (e->position - pos).isLength2DIn(lua_tonumber(L, 4));
