@@ -313,7 +313,7 @@ size_t RenderObjectLayer::clearTemporaryObjects()
 				ro->layer = LR_NONE; // Don't try to remove from RenderObjectLayer again
 				ro->setIdx(-1);
 				renderObjects[i] = NULL;
-				if(!removed)
+				if(i < firstFreeIdx)
 					firstFreeIdx = i;
 				++removed;
 			}
