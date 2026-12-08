@@ -636,6 +636,12 @@ Vector getVector2(lua_State *L, int slot = 1)
 	return v;
 }
 
+static inline
+void lua_pushvec2(lua_State *L, float x, float y)
+{
+	lua_pushnumber(L, x);
+	lua_pushnumber(L, y);
+}
 
 static inline
 Bone *bone(lua_State *L, int slot = 1)
@@ -6369,66 +6375,102 @@ luaFunc(chance)
 	luaReturnBool(chance(lua_tointeger(L, 1)));
 }
 
-/// entity_handleShotCollisions(Entity e)
+static int pushBoneCollisionResult(lua_State *L, const BoneCollisionResult& res)
+{
+	luaPushPointer(L, res.bone);
+	if(res.bone)
+	{
+		lua_pushinteger(L, res.maskidx);
+		lua_pushvec2(L, res.pos.x, res.pos.y);
+		return 4;
+	}
+	return 1;
+}
+
+static int pushCollisionResultWithIdx(lua_State *L, const CollisionResult& res)
+{
+	lua_pushboolean(L, res.collided);
+	if(res.collided)
+	{
+		lua_pushinteger(L, res.idx);
+		lua_pushvec2(L, res.pos.x, res.pos.y);
+		return 4;
+	}
+	return 1;
+}
+
+static int pushCollisionResultNoIdx(lua_State *L, const CollisionResult& res)
+{
+	lua_pushboolean(L, res.collided);
+	if(res.collided)
+	{
+		lua_pushvec2(L, res.pos.x, res.pos.y);
+		return 3;
+	}
+	return 1;
+}
+
+/// entity_handleShotCollisions(Entity e) -> bool, float?, float?
 luaFunc(entity_handleShotCollisions)
 {
 	Entity *e = entity(L);
+	CollisionResult res;
 	if (e)
 	{
-		handleShotCollisions(e);
+		res = handleShotCollisions(e);
 	}
-	luaReturnNil();
+	return pushCollisionResultNoIdx(L, res);
 }
 
-/// entity_handleShotCollisionsSkeletal(Entity e)
+/// entity_handleShotCollisionsSkeletal(Entity e) -> Bone|NoObj, int?, float?, float?
 luaFunc(entity_handleShotCollisionsSkeletal)
 {
 	Entity *e = entity(L);
+	BoneCollisionResult res;
 	if (e)
 	{
-		handleShotCollisionsSkeletal(e);
+		res = handleShotCollisionsSkeletal(e);
 	}
-	luaReturnNil();
+	return pushBoneCollisionResult(L, res);
 }
 
-/// entity_handleShotCollisionsHair(Entity e, int num = 0, float perc = 0)
+/// entity_handleShotCollisionsHair(Entity e, int num = 0, float perc = 0) -> bool, int?, float?, float?
 /// num: hair segments to test (0 = all); perc: fraction of hair width as radius (0 = 1)
 luaFunc(entity_handleShotCollisionsHair)
 {
 	Entity *e = entity(L);
+	CollisionResult res;
 	if (e)
 	{
-		handleShotCollisionsHair(e, lua_tointeger(L, 2), lua_tonumber(L, 3));
+		res = handleShotCollisionsHair(e, lua_tointeger(L, 2), lua_tonumber(L, 3));
 	}
-	luaReturnNil();
+	return pushCollisionResultWithIdx(L, res);
 }
 
-/// entity_collideSkeletalVsCircle(Entity e, CollideQuad circle) -> Bone|NoObj!
+/// entity_collideSkeletalVsCircle(Entity e, CollideQuad circle) -> Bone|NoObj!, int?, float?, float?
 luaFunc(entity_collideSkeletalVsCircle)
 {
 	Entity *e = entity(L);
 	CollideQuad *e2 = getCollideQuad(L,2);
-	Bone *b = 0;
+	BoneCollisionResult res;
 	if (e && e2)
-	{
-		b = collideSkeletalVsCircle(e,e2).bone;
-	}
-	luaReturnPtr(b);
+		res = collideSkeletalVsCircle(e,e2);
+
+	return pushBoneCollisionResult(L, res);
 }
 
-/// entity_collideSkeletalVsCirclePos(Entity e, float x, float y, float radius) -> Bone|NoObj!
+/// entity_collideSkeletalVsCirclePos(Entity e, float x, float y, float radius) -> Bone|NoObj!, int?, float?, float?
 luaFunc(entity_collideSkeletalVsCirclePos)
 {
 	Entity *e = entity(L);
-	Bone *b = 0;
+	BoneCollisionResult res;
 	if (e)
-	{
-		b = collideSkeletalVsCircle(e, Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), lua_tonumber(L, 4)).bone;
-	}
-	luaReturnPtr(b);
+		res = collideSkeletalVsCircle(e, Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), lua_tonumber(L, 4));
+
+	return pushBoneCollisionResult(L, res);
 }
 
-/// entity_collideSkeletalVsLine(Entity e, float x1, float y1, float x2, float y2, float radius) -> Bone|NoObj!
+/// entity_collideSkeletalVsLine(Entity e, float x1, float y1, float x2, float y2, float radius) -> Bone|NoObj!, int?, float?, float?
 luaFunc(entity_collideSkeletalVsLine)
 {
 	Entity *e = entity(L);
@@ -6437,12 +6479,12 @@ luaFunc(entity_collideSkeletalVsLine)
 	float x2 = lua_tonumber(L, 4);
 	float y2 = lua_tonumber(L, 5);
 	float sz = lua_tonumber(L, 6);
-	Bone *b = 0;
+
+	BoneCollisionResult res;
 	if (e)
-	{
-		b = collideSkeletalVsLine(e, Vector(x1, y1), Vector(x2, y2), sz).bone;
-	}
-	luaReturnPtr(b);
+		res = collideSkeletalVsLine(e, Vector(x1, y1), Vector(x2, y2), sz);
+
+	return pushBoneCollisionResult(L, res);
 }
 
 /// entity_collideHairVsCircle(Entity e, Entity target, int num, float perc = 0) -> bool!, int?
@@ -6451,20 +6493,15 @@ luaFunc(entity_collideHairVsCircle)
 {
 	Entity *e = entity(L);
 	Entity *e2 = entity(L, 2);
+	CollisionResult col;
 	if (e && e2 && e->hair)
 	{
 		size_t num = (size_t)lua_tointeger(L, 3);
 		// perc: percent of hairWidth to use as collide radius
 		float perc = lua_tonumber(L, 4);
-		CollisionResult col = collideHairVsCircle(e->hair, num, e2->position, e2->collideRadius, perc);
-		if(col.collided)
-		{
-			lua_pushboolean(L, true);
-			lua_pushinteger(L, col.idx);
-			return 2;
-		}
+		col = collideHairVsCircle(e->hair, num, e2->position, e2->collideRadius, perc);
 	}
-	luaReturnBool(false);
+	return pushCollisionResultWithIdx(L, col);
 }
 
 // LUAWTF-NOTE(weird): not a query despite the name: every entity named `name` with `life == 1` that touches e's skeleton damages e (`e->damage(d)` with attacker e2); returns nothing
@@ -7390,6 +7427,38 @@ luaFunc(bone_getCollisionMaskNormal)
 	if(b)
 		n = b->getCollisionMaskNormal(Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), lua_tonumber(L, 4));
 	luaReturnVec2(n.x, n.y);
+}
+
+/// bone_getCollisionMaskPositionLocal(Bone b, int idx) -> float!, float
+/// Returns collision mask position in bone-local space
+luaFunc(bone_getCollisionMaskPositionLocal)
+{
+	Vector pos;
+	Bone *b = bone(L);
+	size_t idx = lua_tointeger(L, 2);
+	if(b)
+	{
+		if(idx < b->collisionMask.size())
+			pos = b->collisionMask[idx];
+	}
+	luaReturnVec2(pos.x, pos.y);
+}
+
+/// bone_getCollisionMaskPositionTransformed(Bone b, int idx) -> float!, float
+/// Returns collision mask position in world space
+luaFunc(bone_getCollisionMaskPositionTransformed)
+{
+	Vector pos;
+	Bone *b = bone(L);
+	size_t idx = lua_tointeger(L, 2);
+	if(b)
+	{
+		if(idx < b->transformedCollisionMask.size())
+			pos = b->transformedCollisionMask[idx];
+		else
+			pos = b->getWorldCollidePosition();
+	}
+	luaReturnVec2(pos.x, pos.y);
 }
 
 /// bone_isName(Bone b, string name) -> bool!
@@ -12365,6 +12434,8 @@ static const struct {
 	luaRegister(bone_isName),
 	luaRegister(bone_getIndex),
 	luaRegister(bone_getCollisionMaskNormal),
+	luaRegister(bone_getCollisionMaskPositionLocal),
+	luaRegister(bone_getCollisionMaskPositionTransformed),
 	luaRegister(node_x),
 	luaRegister(node_y),
 	luaRegister(node_isEntityPast),
