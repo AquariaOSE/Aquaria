@@ -5,20 +5,6 @@
 #include "RenderGrid.h"
 #include "RenderObject.h"
 
-#include <glm/glm.hpp>
-#include <glm/gtc/matrix_transform.hpp>
-
-struct StaticData
-{
-	glm::mat4 fh, fv;
-	StaticData()
-		: fh(glm::rotate(glm::mat4(), 180.0f, glm::vec3(0,1,0)))
-		, fv(glm::rotate(glm::mat4(), 180.0f, glm::vec3(1,0,0)))
-	{
-	}
-};
-
-static const StaticData staticdata;
 
 
 TileRender::TileRender(const TileStorage& tiles)
@@ -74,8 +60,8 @@ void TileRender::onRender(const RenderState& rs) const
 	RenderState rx(rs);
 
 	// FIXME: this is such a hack. remove this once we pass matrices explicitly
-	glm::mat4 originalMat;
-	glGetFloatv(GL_MODELVIEW_MATRIX, &originalMat[0][0]);
+	mat4 originalMat(tinyvec::noinit);
+	glGetFloatv(GL_MODELVIEW_MATRIX, originalMat.ptr());
 
 	// prepare. get parallax scroll factors
 	const RenderObjectLayer& rl = core->renderObjectLayers[this->layer];
@@ -153,7 +139,8 @@ void TileRender::onRender(const RenderState& rs) const
 			glColor4f(rs.color.x, rs.color.y, rs.color.z, alpha);
 		}
 
-		glm::mat4 m = glm::translate(originalMat, glm::vec3(pos.x, pos.y, pos.z));
+		mat4 m = originalMat;
+		m.translate(vec3(pos.x, pos.y, pos.z));
 
 		// HACK: Due to a renderer bug in older versions, vertical flip is ignored
 		// when a grid-based tile effect is applied.
@@ -169,25 +156,26 @@ void TileRender::onRender(const RenderState& rs) const
 		if ((effflag & (TILEFLAG_FH | TILEFLAG_FV)) == (TILEFLAG_FH | TILEFLAG_FV))
 			effrot += 180;
 
-		m = glm::rotate(m, effrot, glm::vec3(0,0,1));
+		m.rotateZ(tinyvec::radians(effrot));
 
-
+		// a single flip is a 180 rotation around y (fh) or x (fv)
+		vec3 s(sw, sh, 1);
 		switch(effflag & (TILEFLAG_FH | TILEFLAG_FV))
 		{
 			case TILEFLAG_FH:
-				m *= staticdata.fh;
+				s.x = -s.x; s.z = -1;
 				break;
 
 			case TILEFLAG_FV:
-				m *= staticdata.fv;
+				s.y = -s.y; s.z = -1;
 				break;
 
 			default: ; // both or none set, nothing to do
 		}
 
-		m = glm::scale(m, glm::vec3(sw, sh, 1));
+		m.scale(s);
 
-		glLoadMatrixf(&m[0][0]);
+		glLoadMatrixf(m.ptr());
 
 
 		const RenderGrid *grid = tile.getGrid();

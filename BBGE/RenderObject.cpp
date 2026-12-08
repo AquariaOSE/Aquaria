@@ -26,8 +26,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <assert.h>
 #include <algorithm>
 
-#include "glm/glm.hpp"
-#include "glm/gtx/transform.hpp"
 
 bool	RenderObject::renderCollisionShape			= false;
 size_t	RenderObject::lastTextureApplied			= 0;
@@ -140,24 +138,17 @@ const RenderObject* RenderObject::getTopParent() const
 	return lastp;
 }
 
-static glm::mat4 matrixChain(const RenderObject *ro)
+static mat4 matrixChain(const RenderObject *ro)
 {
-	glm::mat4 tranformMatrix = glm::scale(
-		glm::rotate(
-			glm::translate(
-				ro->getParent() ? matrixChain(ro->getParent()) : glm::mat4(1.0f),
-				glm::vec3(ro->position.x+ro->offset.x, ro->position.y+ro->offset.y, 0)
-			),
-			ro->rotation.z + ro->rotationOffset.z,
-			glm::vec3(0.0f, 0.0f, 1.0f)
-		),
-		glm::vec3(ro->scale.x, ro->scale.y, 0.0f)
-	);
+	mat4 tranformMatrix = ro->getParent() ? matrixChain(ro->getParent()) : mat4();
+	tranformMatrix.translate(vec3(ro->position.x+ro->offset.x, ro->position.y+ro->offset.y, 0));
+	tranformMatrix.rotateZ(tinyvec::radians(ro->rotation.z + ro->rotationOffset.z));
+	tranformMatrix.scale(vec3(ro->scale.x, ro->scale.y, 0.0f));
 
 	if (ro->isfh())
-		tranformMatrix *= glm::rotate(180.0f, glm::vec3(0.0f, 1.0f, 0.0f));
+		tranformMatrix.scale(vec3(-1.0f, 1.0f, -1.0f)); // rotate 180 around y
 
-	tranformMatrix *= glm::translate(glm::vec3(ro->internalOffset.x, ro->internalOffset.y, 0.0f));
+	tranformMatrix.translate(vec3(ro->internalOffset.x, ro->internalOffset.y, 0.0f));
 	return tranformMatrix;
 }
 
@@ -180,10 +171,8 @@ Vector RenderObject::getWorldPositionAndRotation() const
 
 Vector RenderObject::getWorldCollidePosition(const Vector &vec) const
 {
-	glm::mat4 transformMatrix = glm::translate(
-		matrixChain(this),
-		glm::vec3(vec.x, vec.y, 0.0f)
-	);
+	mat4 transformMatrix = matrixChain(this);
+	transformMatrix.translate(vec3(vec.x, vec.y, 0.0f));
 
 	return Vector(transformMatrix[3][0], transformMatrix[3][1], 0);
 }

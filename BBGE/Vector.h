@@ -25,6 +25,10 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <cmath>
 #include <float.h>
 #include <vector>
+#include "tinyvec.h"
+
+typedef tinyvec::Mat4<float> mat4;
+typedef tinyvec::Vec3<float> vec3;
 
 typedef float scalar_t;
 
@@ -524,7 +528,7 @@ public:
 	}
 };
 
-Vector getRotatedVector(const Vector &vec, float rot);
+Vector getRotatedVector(const Vector &vec, float degrees);
 
 inline Vector lerp(const Vector &v1, const Vector &v2, float t)
 {

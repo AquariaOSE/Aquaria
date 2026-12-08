@@ -24,14 +24,12 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <float.h>
 #include <algorithm>
 
-#include "glm/glm.hpp"
-#include "glm/gtx/transform.hpp"
 
 /*************************************************************************/
 
 void Vector::rotate2D360(float angle)
 {
-	rotate2DRad(angle * (PI / 180.0f));
+	rotate2DRad(tinyvec::radians(angle));
 }
 
 void Vector::rotate2DRad(float rad)
@@ -41,11 +39,11 @@ void Vector::rotate2DRad(float rad)
 	y = sinf(rad)*ox + cosf(rad)*oy;
 }
 
-Vector getRotatedVector(const Vector &vec, float rot)
+Vector getRotatedVector(const Vector &vec, float degrees)
 {
-	glm::mat4 m = glm::rotate(glm::mat4(1), rot, glm::vec3(0, 0, 1));
-	glm::vec4 v = m * glm::vec4(vec.x, vec.y, vec.z, 1.0f);
-	return Vector(v.x, v.y, v.z);
+	Vector v = vec;
+	v.rotate2D360(degrees);
+	return v;
 }
 
 // note update this from float lerp

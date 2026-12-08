@@ -3,7 +3,6 @@
 
 #include <vector>
 #include "Vector.h"
-#include "glm/glm.hpp"
 #include "Quad.h"
 #include "Interpolators.h"
 

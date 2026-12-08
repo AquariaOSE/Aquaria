@@ -52,8 +52,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Hair.h"
 #include "WorldMapRender.h"
 
-#include "glm/glm.hpp"
-#include "glm/gtx/transform.hpp"
 
 
 static const float MENUPAGETRANSTIME		= 0.2f;
@@ -468,11 +466,11 @@ void Game::fillGrid(const GridFiller& gf)
 		const float h2f = float(h2);
 		for (size_t i = 0; i < obs.size(); i++)
 		{
-			glm::mat4 transformMatrix = glm::rotate(gf.rotation, glm::vec3(0.0f, 0.0f, 1.0f));
+			mat4 transformMatrix = tinyvec::rotationZ(tinyvec::radians(gf.rotation));
 			if(gf.fh)
-				transformMatrix *= glm::rotate(180.0f, glm::vec3(0.0f, 1.0f, 0.0f));
+				transformMatrix.scale(vec3(-1.0f, 1.0f, -1.0f)); // rotate 180 around y
 
-			transformMatrix *= glm::translate(float(obs[i].x)-w2f, float(obs[i].y)-h2f, 0.0f);
+			transformMatrix.translate(vec3(float(obs[i].x)-w2f, float(obs[i].y)-h2f, 0.0f));
 			float x = transformMatrix[3][0];
 			float y = transformMatrix[3][1];
 
