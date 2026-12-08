@@ -22,6 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Spore.h"
 #include "Shot.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 
 
@@ -118,6 +119,6 @@ void Spore::onUpdate(float dt)
 			// YAY!
 		}
 
-		game->handleShotCollisions(this);
+		handleShotCollisions(this);
 	}
 }

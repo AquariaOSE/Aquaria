@@ -154,19 +154,6 @@ public:
 
 	bool collideCircleWithGrid(const Vector& position, float r);
 
-	bool collideHairVsCircle(Entity *a, size_t num, const Vector &pos2, float radius, float perc=0, size_t *colSegment=0);
-
-	bool collideLineSegmentVsLineSegment(const Vector& p0, const Vector& d0, const Vector& p1, const Vector& d1, Vector *vout = NULL);
-	bool collideCircleVsCircle(Entity *a, Entity *b);
-	Bone *collideSkeletalVsCircle(Entity *skeletal, CollideQuad *circle);
-	Bone *collideSkeletalVsLine(Entity *skeletal, Vector start, Vector end, float radius);
-	bool collideCircleVsLine(CollideQuad *r, Vector start, Vector end, float radius);
-	bool collideCircleVsLineAngle(CollideQuad *r, float angle, float startLen, float endLen, float radius, Vector basePos);
-	Bone *collideSkeletalVsCircle(Entity *skeletal, Vector pos, float radius);
-	void handleShotCollisions(Entity *e, bool hasShield=false);
-	void handleShotCollisionsSkeletal(Entity *e);
-	void handleShotCollisionsHair(Entity *e, int num = 0, float perc = 0);
-
 	std::string sceneName, sceneDisplayName;
 
 	bool saveScene(std::string scene);
@@ -294,7 +281,6 @@ public:
 
 	bool isDamageTypeAvatar(DamageType dt);
 	bool isDamageTypeEnemy(DamageType dt);
-	bool isEntityCollideWithShot(Entity *e, Shot *shot);
 	void setControlHint(const std::string &hint, bool left, bool right, bool middle, float time, std::string image="", bool ignoreClear=false, int songType=0, float scale=1);
 	void clearControlHint();
 
@@ -333,7 +319,6 @@ public:
 
 	float getWaterLevel();
 	void setMusicToPlay(const std::string &musicToPlay);
-	Vector lastCollidePosition;
 	void switchBgLoop(int v);
 	CurrentRender *currentRender;
 	SteamRender *steamRender;

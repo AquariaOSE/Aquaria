@@ -14,6 +14,8 @@ SET(AQUARIA_SRCS
     BitBlotLogo.cpp
     CollideEntity.cpp
     CollideEntity.h
+    Collision.cpp
+    Collision.h
     Continuity.cpp
     Continuity.h
     Credits.cpp

@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Entity.h"
 #include "DSQ.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 #include "ScriptedEntity.h"
 #include "Shot.h"
@@ -1432,7 +1433,7 @@ void Entity::setAllDamageTargets(bool v)
 	}
 }
 
-bool Entity::isDamageTarget(DamageType dt)
+bool Entity::isDamageTarget(DamageType dt) const
 {
 	return !std::binary_search(disabledDamageTypes.begin(), disabledDamageTypes.end(), dt);
 }
@@ -1860,7 +1861,7 @@ void Entity::setEntityType(EntityType et)
 	entityType = et;
 }
 
-EntityType Entity::getEntityType()
+EntityType Entity::getEntityType() const
 {
 	return entityType;
 }
@@ -2287,9 +2288,9 @@ bool Entity::damage(const DamageData &dmgData)
 
 void Entity::clampToHit()
 {
-	Vector dist = game->lastCollidePosition - position;
+	Vector dist = lastCollidePosition - position;
 	dist.setLength2D(collideRadius);
-	position = game->lastCollidePosition + dist;
+	position = lastCollidePosition + dist;
 	setv(EV_CRAWLING, 1);
 
 }

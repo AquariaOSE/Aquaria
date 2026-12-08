@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "ScriptedEntity.h"
 #include "DSQ.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 #include "Shot.h"
 #include "ScriptInterface.h"
@@ -280,9 +281,9 @@ void ScriptedEntity::onAlwaysUpdate(float dt)
 			}
 
 			if (skeletalSprite.isLoaded())
-				game->handleShotCollisionsSkeletal(this);
+				handleShotCollisionsSkeletal(this);
 			else
-				game->handleShotCollisions(this);
+				handleShotCollisions(this);
 		}
 
 		if (isPullable() && !fillGridFromQuad)

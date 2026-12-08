@@ -220,6 +220,7 @@ fn cString(b: *std.Build, s: []const u8) []const u8 {
 const aquaria_files = [_][]const u8{
     "AnimationEditor.cpp",    "AquariaComboBox.cpp",  "AquariaMenuItem.cpp",    "AquariaSaveSlot.cpp",
     "Avatar.cpp",             "Beam.cpp",             "BitBlotLogo.cpp",        "CollideEntity.cpp",
+    "Collision.cpp",
     "Continuity.cpp",         "Credits.cpp",          "DSQ.cpp",                "Emote.cpp",
     "Entity.cpp",             "FlockEntity.cpp",      "Game.cpp",               "GameEnums.cpp",
     "GameplayVariables.cpp",  "GameStructs.cpp",      "GasCloud.cpp",           "GridRender.cpp",

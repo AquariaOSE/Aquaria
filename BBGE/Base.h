@@ -159,7 +159,7 @@ static inline int nocasecmp(const char *s1, const char *s2)
 #else
 int nocasecmp(const std::string &s1, const std::string &s2);
 #endif
-bool isTouchingLine(Vector lineStart, Vector lineEnd, Vector point, int radius=1, Vector* closest=0);
+bool isTouchingLine(Vector lineStart, Vector lineEnd, Vector point, float radius=1, Vector* closest=0);
 
 
 std::string getPathInfoStr();

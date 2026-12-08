@@ -398,6 +398,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\Aquaria\Collision.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\Aquaria\Collision.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\Aquaria\Continuity.cpp"
 				>
 			</File>

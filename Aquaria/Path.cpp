@@ -19,6 +19,7 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 
 static const Vector DEFAULT_NODE_COLOR (1, 0.5f, 0.5f);
@@ -592,7 +593,7 @@ void Path::update(float dt)
 					if (e)
 					{
 
-						if (game->collideCircleVsLine(e, start, end, rect.getWidth()*0.5f))
+						if (collideCircleVsLine(e, start, end, rect.getWidth()*0.5f).collided)
 						{
 							if (e->getEntityType() == ET_AVATAR)
 							{
@@ -610,7 +611,7 @@ void Path::update(float dt)
 							}
 							Vector push;
 
-							push = e->position - game->lastCollidePosition;
+							push = e->position - lastCollidePosition;
 
 
 
@@ -621,7 +622,7 @@ void Path::update(float dt)
 								e->vel2 += v;
 							}
 							e->vel2 += push;
-							if (game->collideCircleVsLine(e, start, end, rect.getWidth()*0.25f))
+							if (collideCircleVsLine(e, start, end, rect.getWidth()*0.25f).collided)
 							{
 								push.setLength2D(100);
 

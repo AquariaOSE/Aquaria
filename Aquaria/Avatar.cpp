@@ -23,6 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "Avatar.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Shot.h"
 #include "GridRender.h"
 #include "Web.h"
@@ -6711,7 +6712,7 @@ void Avatar::onUpdate(float dt)
 	}
 
 	if(canCollideWithShots())
-		game->handleShotCollisions(this, (activeAura == AURA_SHIELD));
+		handleShotCollisions(this, (activeAura == AURA_SHIELD));
 
 
 	if(!core->particlesPaused && elementEffectMult > 0)

@@ -42,6 +42,7 @@ extern "C" {
 
 #include "DSQ.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 #include "ScriptedEntity.h"
 #include "Shot.h"
@@ -2231,7 +2232,7 @@ luaFunc(quad_collideCircleVsLine)
 	sz = lua_tonumber(L, 6);
 	bool v = false;
 	if (r)
-		v = game->collideCircleVsLine(r, Vector(x1, y1), Vector(x2, y2), sz);
+		v = collideCircleVsLine(r, Vector(x1, y1), Vector(x2, y2), sz).collided;
 	luaReturnBool(v);
 }
 
@@ -2246,7 +2247,7 @@ luaFunc(quad_collideCircleVsLineAngle)
 	float y=lua_tonumber(L, 7);
 	bool v = false;
 	if (r)
-		v = game->collideCircleVsLineAngle(r, angle, start, end, radius, Vector(x,y));
+		v = collideCircleVsLineAngle(r, angle, start, end, radius, Vector(x,y)).collided;
 	luaReturnBool(v);
 }
 
@@ -2979,7 +2980,7 @@ luaFunc(shot_canHitEntity)
 	Shot *shot = getShot(L);
 	Entity *e = entity(L, 2);
 	bool hit = false;
-	if(shot && e && shot->isActive() && game->isEntityCollideWithShot(e, shot))
+	if(shot && e && shot->isActive() && isEntityCollideWithShot(e, shot))
 	{
 		DamageData d;
 		d.attacker = shot->firer;
@@ -4895,7 +4896,7 @@ luaFunc(entity_isDead)
 /// getLastCollidePosition() -> float!, float
 luaFunc(getLastCollidePosition)
 {
-	luaReturnVec2(game->lastCollidePosition.x, game->lastCollidePosition.y);
+	luaReturnVec2(lastCollidePosition.x, lastCollidePosition.y);
 }
 
 /// getLastCollideTileType() -> ObsType!
@@ -6374,7 +6375,7 @@ luaFunc(entity_handleShotCollisions)
 	Entity *e = entity(L);
 	if (e)
 	{
-		game->handleShotCollisions(e);
+		handleShotCollisions(e);
 	}
 	luaReturnNil();
 }
@@ -6385,7 +6386,7 @@ luaFunc(entity_handleShotCollisionsSkeletal)
 	Entity *e = entity(L);
 	if (e)
 	{
-		game->handleShotCollisionsSkeletal(e);
+		handleShotCollisionsSkeletal(e);
 	}
 	luaReturnNil();
 }
@@ -6397,7 +6398,7 @@ luaFunc(entity_handleShotCollisionsHair)
 	Entity *e = entity(L);
 	if (e)
 	{
-		game->handleShotCollisionsHair(e, lua_tointeger(L, 2), lua_tonumber(L, 3));
+		handleShotCollisionsHair(e, lua_tointeger(L, 2), lua_tonumber(L, 3));
 	}
 	luaReturnNil();
 }
@@ -6410,7 +6411,7 @@ luaFunc(entity_collideSkeletalVsCircle)
 	Bone *b = 0;
 	if (e && e2)
 	{
-		b = game->collideSkeletalVsCircle(e,e2);
+		b = collideSkeletalVsCircle(e,e2).bone;
 	}
 	luaReturnPtr(b);
 }
@@ -6422,7 +6423,7 @@ luaFunc(entity_collideSkeletalVsCirclePos)
 	Bone *b = 0;
 	if (e)
 	{
-		b = game->collideSkeletalVsCircle(e, Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), lua_tonumber(L, 4));
+		b = collideSkeletalVsCircle(e, Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), lua_tonumber(L, 4)).bone;
 	}
 	luaReturnPtr(b);
 }
@@ -6439,7 +6440,7 @@ luaFunc(entity_collideSkeletalVsLine)
 	Bone *b = 0;
 	if (e)
 	{
-		b = game->collideSkeletalVsLine(e, Vector(x1, y1), Vector(x2, y2), sz);
+		b = collideSkeletalVsLine(e, Vector(x1, y1), Vector(x2, y2), sz).bone;
 	}
 	luaReturnPtr(b);
 }
@@ -6450,18 +6451,16 @@ luaFunc(entity_collideHairVsCircle)
 {
 	Entity *e = entity(L);
 	Entity *e2 = entity(L, 2);
-	bool col=false;
-	if (e && e2)
+	if (e && e2 && e->hair)
 	{
 		size_t num = (size_t)lua_tointeger(L, 3);
 		// perc: percent of hairWidth to use as collide radius
 		float perc = lua_tonumber(L, 4);
-		size_t colSegment;
-		col = game->collideHairVsCircle(e, num, e2->position, e2->collideRadius, perc, &colSegment);
-		if(col)
+		CollisionResult col = collideHairVsCircle(e->hair, num, e2->position, e2->collideRadius, perc);
+		if(col.collided)
 		{
 			lua_pushboolean(L, true);
-			lua_pushinteger(L, colSegment);
+			lua_pushinteger(L, col.idx);
 			return 2;
 		}
 	}
@@ -6483,7 +6482,7 @@ luaFunc(entity_collideSkeletalVsCircleForListByName)
 			Entity *e2 = *i;
 			if (e2->life == 1 && e2->name == name)
 			{
-				Bone *b = game->collideSkeletalVsCircle(e, e2);
+				Bone *b = collideSkeletalVsCircle(e, e2).bone;
 				if (b)
 				{
 					DamageData d;

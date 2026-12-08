@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "CollideEntity.h"
 #include "DSQ.h"
 #include "Game.h"
+#include "Collision.h"
 
 
 CollideEntity::CollideEntity() : Entity()
@@ -50,7 +51,7 @@ void CollideEntity::bounce(float ba)
 {
 	if (getState() == STATE_PUSH)
 	{
-		dsq->spawnParticleEffect("HitSurface", game->lastCollidePosition);
+		dsq->spawnParticleEffect("HitSurface", lastCollidePosition);
 
 		sound("RockHit");
 		// HACK: replace damage function
@@ -66,7 +67,7 @@ void CollideEntity::bounce(float ba)
 		{
 			float len = vel.getLength2D();
 			Vector I = vel/len;
-			Vector N = game->getWallNormal(game->lastCollidePosition);
+			Vector N = game->getWallNormal(lastCollidePosition);
 
 			if (!N.isZero())
 			{

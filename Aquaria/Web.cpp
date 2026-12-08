@@ -21,6 +21,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Web.h"
 #include "DSQ.h"
 #include "Game.h"
+#include "Collision.h"
 #include "Avatar.h"
 #include "RenderBase.h"
 
@@ -130,7 +131,7 @@ void Web::onUpdate(float dt)
 					{
 						for (size_t j = 0; j < points.size()-1; j++)
 						{
-							if (game->collideCircleVsLine(e, points[j], points[j+1], 4))
+							if (collideCircleVsLine(e, points[j], points[j+1], 4).collided)
 							{
 								hit = true;
 								break;

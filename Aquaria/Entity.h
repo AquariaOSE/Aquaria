@@ -197,7 +197,7 @@ public:
 	SkeletalSprite skeletalSprite;
 
 	void setEntityType(EntityType et);
-	EntityType getEntityType();
+	EntityType getEntityType() const;
 	void flipToPos(Vector pos);
 	bool isFollowingPath();
 	void stopFollowingPath();
@@ -245,7 +245,7 @@ public:
 
 	void setAllDamageTargets(bool v);
 	void setDamageTarget(DamageType dt, bool v);
-	bool isDamageTarget(DamageType dt);
+	bool isDamageTarget(DamageType dt) const;
 
 	typedef std::vector<DamageType> DisabledDamageTypes;
 

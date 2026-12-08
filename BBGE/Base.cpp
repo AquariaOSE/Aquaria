@@ -401,7 +401,7 @@ std::string stripEndlineForUnix(const std::string &in)
 	return out;
 }
 
-bool isTouchingLine(Vector lineStart, Vector lineEnd, Vector point, int radius, Vector *closestP)
+bool isTouchingLine(Vector lineStart, Vector lineEnd, Vector point, float radius, Vector *closestP)
 {
 	Vector dir = lineEnd - lineStart;
 	Vector diff = point - lineStart;
