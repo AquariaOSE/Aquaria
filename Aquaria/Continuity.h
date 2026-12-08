@@ -84,20 +84,11 @@ public:
 
 	float maxHealth;
 	float health;
-	bool hudVisible;
-	unsigned int exp;
 
-	void clearTempFlags();
 	void getHoursMinutesSeconds(int *hours, int *minutes, int *seconds);
 	float seconds;
 
 	void update(float dt);
-
-	void setItemSlot(int slot, int itemType);
-
-	std::vector<int> itemSlots;
-
-	bool isItemPlantable(int item);
 
 	float getCurrentTime(){return seconds;}
 

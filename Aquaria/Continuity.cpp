@@ -2255,17 +2255,6 @@ void Continuity::setStringFlag(std::string flag, std::string v)
 	stringFlags[flag] = v;
 }
 
-void Continuity::clearTempFlags()
-{
-	for (Flags::iterator i = flags.begin(); i != flags.end(); i++)
-	{
-		if ((*i).first.find("CHOICE_")!=std::string::npos)
-		{
-			(*i).second = 0;
-		}
-	}
-}
-
 void Continuity::upgradeHealth()
 {
 	Avatar *a = game->avatar;
@@ -2496,7 +2485,6 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 	startData->SetAttribute("y", int(position.y));
 	startData->SetAttribute("scene", game->sceneName.c_str());
 	startData->SetAttribute("sceneDisplayName", game->sceneDisplayName.c_str());
-	startData->SetAttribute("exp", dsq->continuity.exp);
 	startData->SetAttribute("h", dsq->continuity.maxHealth);
 	startData->SetAttribute("ch", dsq->continuity.health);
 	startData->SetAttribute("costume", dsq->continuity.costume.c_str());
@@ -2629,14 +2617,7 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 
 	doc.InsertEndChild(startData);
 
-
-	std::string fn = adjustFilenameCase(getSaveFileName(slot, "aqs"));
-	FILE *fh = fopen(fn.c_str(), "wb");
-	if(!fh)
-	{
-		debugLog("FAILED TO SAVE GAME");
-		return;
-	}
+	// Dump XML and compress
 
 	XMLPrinter printer;
 	doc.Accept( &printer );
@@ -2645,9 +2626,20 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 	z.init((void*)xmlstr, printer.CStrSize(), ZlibCompressor::REUSE);
 	z.SetForceCompression(true);
 	z.Compress(3);
+
+	// Write to file
+
+	std::string fn = adjustFilenameCase(getSaveFileName(slot, "aqs"));
 	std::ostringstream os;
 	os << "Writing " << z.size() << " bytes to save file " << fn;
 	debugLog(os.str());
+	FILE *fh = fopen(fn.c_str(), "wb");
+	if(!fh)
+	{
+		debugLog("FAILED TO SAVE GAME");
+		return;
+	}
+
 	size_t written = fwrite(z.contents(), 1, z.size(), fh);
 	if (written != z.size())
 	{
@@ -3036,13 +3028,6 @@ bool Continuity::loadFile(int slot)
 		int x = atoi(startData->Attribute("x"));
 		int y = atoi(startData->Attribute("y"));
 		game->positionToAvatar = Vector(x,y);
-		if (startData->Attribute("exp"))
-			exp = atoi(startData->Attribute("exp"));
-
-		if (startData->Attribute("naijaModel"))
-		{
-			//dsq->continuity.naijaModel = startData->Attribute("naijaModel");
-		}
 
 		if (startData->Attribute("form"))
 		{
@@ -3333,24 +3318,33 @@ void Continuity::setEntityFlag(const std::string &sceneName, int id, int v)
 	entityFlags[os2.str()] = v;
 }
 
-void Continuity::setPathFlag(Path *p, int v)
+static std::string pathIdent(const Path *p)
+{
+	// These position x/y are, as far as i can tell, always integers. I don't think it's possible that node position can become
+	// non-integer when placed  normally in the editor, but the map load/save code may as well just use any float if a file
+	// is patched by hand. note_setPosition() is another possibility how nodes may end up with any x/y.
+	// To ensure that float formatting is not an issue, clamp to int. I hope this doesn't break any saves
+	// that happened to have a mantissa here by accident. --fg
+	std::ostringstream os;
+	os << "p:" << game->sceneName << ":" << int(p->nodes[0].position.x) << ":" << int(p->nodes[0].position.y) << ":" << removeSpaces(p->name);
+	return os.str();
+}
+
+static std::string pathHashStr(const Path *p)
 {
 	std::ostringstream os;
-	os << "p:" << game->sceneName << ":" << p->nodes[0].position.x << ":" << p->nodes[0].position.y << ":" << removeSpaces(p->name);
+	os << hash(pathIdent(p));
+	return os.str();
+}
 
-	std::ostringstream os2;
-	os2 << hash(os.str());
-
-	entityFlags[os2.str()] = v;
+void Continuity::setPathFlag(Path *p, int v)
+{
+	entityFlags[pathHashStr(p)] = v;
 }
 
 int Continuity::getPathFlag(Path *p)
 {
-	std::ostringstream os;
-	os << "p:" << game->sceneName << ":" << p->nodes[0].position.x << ":" << p->nodes[0].position.y << ":" << removeSpaces(p->name);
-	std::ostringstream os2;
-	os2 << hash(os.str());
-	return entityFlags[os2.str()];
+	return entityFlags[pathHashStr(p)];
 }
 
 class GemGet : public Quad
@@ -3581,11 +3575,8 @@ void Continuity::reset()
 	worldType = WT_NORMAL;
 
 	zoom = Vector(1,1,0);
-	itemSlots.clear();
 
 	seconds = 0;
-	exp = 0;
-	hudVisible = true;
 
 	flags.clear();
 
