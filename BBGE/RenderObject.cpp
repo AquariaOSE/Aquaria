@@ -154,18 +154,15 @@ static mat4 matrixChain(const RenderObject *ro)
 
 float RenderObject::getWorldRotation() const
 {
-	Vector up = getWorldCollidePosition(Vector(0,1));
-	Vector orig = getWorldPosition();
-	float rot = 0;
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(orig, up, rot);
-	return rot;
+	return getWorldPositionAndRotation().z;
 }
 
 Vector RenderObject::getWorldPositionAndRotation() const
 {
-	Vector up = getWorldCollidePosition(Vector(0,1));
-	Vector orig = getWorldPosition();
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(orig, up, orig.z);
+	// Column 1 is where the local up vector (0,1) points in world space
+	const mat4 m = matrixChain(this);
+	Vector orig(m[3][0], m[3][1], 0);
+	MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), Vector(m[1][0], m[1][1]), orig.z);
 	return orig;
 }
 
@@ -690,14 +687,33 @@ Vector RenderObject::getNormal() const
 	return Vector(sinf(a),cosf(a));
 }
 
-// HACK: this is probably a slow implementation
+void RenderObject::rotateToVec(const Vector &addVec, float time, float offsetAngle)
+{
+	if (addVec.x == 0 && addVec.y == 0)
+	{
+		rotation.interpolateTo(Vector(0,0,0), time, 0);
+		return;
+	}
+
+	const float angle = MathFunctions::getAngleToVector(addVec, offsetAngle);
+
+	// Make the interpolation take the short way around
+	if (rotation.z <= -90 && angle >= 90)
+		rotation.z += 360;
+	if (rotation.z >= 90 && angle <= -90)
+		rotation.z -= 360;
+
+	if (time == 0)
+		rotation = Vector(0,0,angle); // also stops a running interpolation // FIXME: Why does op= do this and interpolateTo(..., 0) not? Should be unified
+	else
+		rotation.interpolateTo(Vector(0,0,angle), time, 0);
+}
+
 Vector RenderObject::getForward() const
 {
-	Vector v = getWorldCollidePosition(Vector(0,-1, 0));
-	Vector r = v - getWorldCollidePosition();
+	const mat4 m = matrixChain(this);
+	Vector r(-m[1][0], -m[1][1]);
 	r.normalize2D();
-
-
 	return r;
 }
 

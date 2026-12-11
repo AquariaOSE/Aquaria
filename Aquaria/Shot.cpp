@@ -886,37 +886,10 @@ void Shot::onUpdate(float dt)
 			else
 			{
 				if (shotData->rotateToVel)
-					rotateToVec(velocity, 0, 0);
+					rotateToVec(velocity, 0);
 			}
 		}
 
-	}
-}
-
-// HACK : move this to a common base shared with Entity
-void Shot::rotateToVec(Vector addVec, float time, int offsetAngle)
-{
-	// HACK: this mucks up wall normals for some reason
-//	if (vel.getSquaredLength2D() <= 0) return;
-	if (addVec.x == 0 && addVec.y == 0)
-	{
-		rotation.interpolateTo(Vector(0,0,0), time, 0);
-	}
-	else
-	{
-		float angle=0;
-		MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), addVec, angle);
-		angle = 180-(360-angle);
-		angle += offsetAngle;
-		if (rotation.z <= -90 && angle >= 90)
-		{
-			rotation.z = 360 + rotation.z;
-		}
-		if (rotation.z >= 90 && angle <= -90)
-			rotation.z = rotation.z - 360;
-
-
-		rotation.interpolateTo(Vector(0,0,angle), time, 0);
 	}
 }
 

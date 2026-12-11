@@ -4676,9 +4676,7 @@ void Avatar::updateFormVisualEffects(float dt)
 		lightFormGlow->position = this->position;
 		lightFormGlowCone->position = this->position;
 
-		float angle=0;
-		MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), getVectorToCursorFromScreenCentre(), angle);
-		angle = 180-(360-angle);
+		const float angle = MathFunctions::getAngleToVector(getVectorToCursorFromScreenCentre());
 
 		//lightFormGlowCone->rotation.interpolateTo(Vector(0,0,angle), 0.1);
 		lightFormGlowCone->rotation = Vector(0,0,angle);

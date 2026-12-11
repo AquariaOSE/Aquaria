@@ -1486,8 +1486,7 @@ void SceneEditor::skinLevel(int minX, int minY, int maxX, int maxY)
 			{
 				wallNormal = game->getWallNormal(t.worldVector(), 5, OT_MASK_BLACK);
 				offset = wallNormal*(-TILE_SIZE*0.6f);
-				MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), wallNormal, rot);
-				rot = 180-(360-rot);
+				rot = MathFunctions::getAngleToVector(wallNormal);
 				addTile = true;
 			}
 

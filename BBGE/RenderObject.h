@@ -215,6 +215,7 @@ public:
 	Vector getFollowCameraPosition(const Vector& pos) const;
 
 	void lookAt(const Vector &pos, float t, float minAngle, float maxAngle, float offset=0);
+	void rotateToVec(const Vector &addVec, float time, float offsetAngle=0);
 	inline RenderObject *getParent() const {return parent;}
 	void fhTo(bool fh);
 	void addDeathNotify(RenderObject *r);

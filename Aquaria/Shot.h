@@ -101,7 +101,6 @@ public:
 
 	void noSegs();
 
-	void rotateToVec(Vector addVec, float time, int offsetAngle);
 	void doHitEffects();
 
 	static void loadShotBank(const std::string &bank1, const std::string &bank2);

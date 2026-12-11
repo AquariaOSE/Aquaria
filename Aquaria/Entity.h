@@ -133,7 +133,6 @@ public:
 	float activationRange;
 	Entity *ridingOnEntity; // Misnamed; this is when a wall-attached entity crawls onto a rock (stationary via ET_BLOCKER and OT_ENTITY) and the rock is pulled; the rock then becomes ridingOnEntity.
 	Vector startPos;
-	void rotateToVec(Vector addVec, float time, float offsetAngle=0);
 
 	void popBubble();
 	void sound(const std::string &sound, float freq=1, float fadeOut=0);

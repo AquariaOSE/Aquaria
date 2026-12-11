@@ -1718,34 +1718,6 @@ Entity* Entity::getRiding()
 	return riding;
 }
 
-void Entity::rotateToVec(Vector addVec, float time, float offsetAngle)
-{
-	// HACK: this mucks up wall normals for some reason
-//	if (vel.getSquaredLength2D() <= 0) return;
-	if (addVec.x == 0 && addVec.y == 0)
-	{
-		rotation.interpolateTo(Vector(0,0,0), time, 0);
-	}
-	else
-	{
-		float angle = MathFunctions::getAngleToVector(addVec, offsetAngle);
-
-		if (rotation.z <= -90 && angle >= 90)
-		{
-			rotation.z = 360 + rotation.z;
-		}
-		if (rotation.z >= 90 && angle <= -90)
-			rotation.z = rotation.z - 360;
-
-
-
-		if (time == 0)
-			rotation = Vector(0,0,angle);
-		else
-			rotation.interpolateTo(Vector(0,0,angle), time, 0);
-	}
-}
-
 void Entity::clearTargetPoints()
 {
 	targetPoints.clear();

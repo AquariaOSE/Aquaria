@@ -3935,11 +3935,7 @@ void Game::updateCursor(float dt)
 		if (avatar)
 		{
 			Vector vec = dsq->getGameCursorPosition() - avatar->position;
-			float angle=0;
-			MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), vec, angle);
-			angle = 180-(360-angle);
-			angle += 90;
-			dsq->cursor->rotation.z = angle;
+			dsq->cursor->rotation.z = MathFunctions::getAngleToVector(vec, 90);
 		}
 	}
 	else
