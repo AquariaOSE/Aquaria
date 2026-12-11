@@ -189,6 +189,8 @@ public:
 
 	Vector getWorldPosition() const;
 	Vector getWorldCollidePosition(const Vector &vec=Vector(0,0,0)) const;
+	Vector worldToLocalPosition(const Vector &world) const; // z = 0
+	Vector worldToLocalPositionAndRotation(const Vector &world) const; // z = rotation
 
 	RenderObject *getTopParent();
 	const RenderObject *getTopParent() const;

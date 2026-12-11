@@ -1761,6 +1761,40 @@ luaFunc(obj_getWorldPosition)
 	luaReturnVec2(x, y);
 }
 
+/// obj_getLocalPosition(RenderObject o, float x, float y) -> float!, float
+/// Position for a child of o so that it ends up at world position (x, y).
+luaFunc(obj_getLocalPosition)
+{
+	RenderObject *r = robj(L);
+	if (r)
+	{
+		Vector v = r->worldToLocalPosition(Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)));
+		luaReturnVec2(v.x, v.y);
+	}
+	luaReturnVec2(0.0f, 0.0f);
+}
+
+/// obj_getLocalRotation(RenderObject o, float rot) -> float!
+/// Rotation for a child of o so that it ends up at world rotation rot.
+luaFunc(obj_getLocalRotation)
+{
+	RenderObject *r = robj(L);
+	luaReturnNum(r ? r->worldToLocalPositionAndRotation(Vector(0, 0, lua_tonumber(L, 2))).z : 0.0f);
+}
+
+/// obj_getLocalPositionAndRotation(RenderObject o, float x, float y, float rot) -> float!, float, float
+/// Position and rotation for a child of o so that it ends up at world (x, y) with world rotation rot given the current hierarchy of o and parents.
+luaFunc(obj_getLocalPositionAndRotation)
+{
+	RenderObject *r = robj(L);
+	if (r)
+	{
+		Vector v = r->worldToLocalPositionAndRotation(Vector(lua_tonumber(L, 2), lua_tonumber(L, 3), lua_tonumber(L, 4)));
+		luaReturnVec3(v.x, v.y, v.z);
+	}
+	luaReturnVec3(0.0f, 0.0f, 0.0f);
+}
+
 /// obj_getWorldRotation(RenderObject o) -> float!
 luaFunc(obj_getWorldRotation)
 {
@@ -2320,6 +2354,9 @@ luaFunc(quad_collideCircleVsLineAngle)
 	RO_FUNC(getter, prefix,  followCamera	) \
 	RO_FUNC(getter, prefix,  update			) \
 	RO_FUNC(getter, prefix,  getWorldPosition) \
+	RO_FUNC(getter, prefix,  getLocalPosition) \
+	RO_FUNC(getter, prefix,  getLocalRotation) \
+	RO_FUNC(getter, prefix,  getLocalPositionAndRotation) \
 	RO_FUNC(getter, prefix,  getWorldRotation) \
 	RO_FUNC(getter, prefix,  getWorldPositionAndRotation)\
 	RO_FUNC(getter, prefix,  moveToFront	) \

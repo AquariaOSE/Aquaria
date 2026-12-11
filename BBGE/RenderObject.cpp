@@ -177,6 +177,42 @@ Vector RenderObject::getWorldCollidePosition(const Vector &vec) const
 	return Vector(transformMatrix[3][0], transformMatrix[3][1], 0);
 }
 
+Vector RenderObject::worldToLocalPosition(const Vector &world) const
+{
+	const mat4 m = matrixChain(this);
+	const float a = m[0][0], b = m[0][1], c = m[1][0], d = m[1][1];
+	const float det = a * d - b * c;
+	if (det == 0.0f)
+		return Vector(0, 0, 0);
+
+	const float invdet = 1.0f / det;
+
+	const float x = world.x - m[3][0], y = world.y - m[3][1];
+	return Vector((d * x - c * y) * invdet, (a * y - b * x) * invdet, 0);
+}
+
+Vector RenderObject::worldToLocalPositionAndRotation(const Vector &world) const
+{
+	// The chain scales z by 0, so only its 2D linear part can be inverted
+	const mat4 m = matrixChain(this);
+	const float a = m[0][0], b = m[0][1], c = m[1][0], d = m[1][1];
+	const float det = a * d - b * c;
+	if (det == 0.0f)
+		return Vector(0, 0, 0);
+
+	const float invdet = 1.0f / det;
+
+	const float x = world.x - m[3][0], y = world.y - m[3][1];
+	Vector local((d * x - c * y) * invdet, (a * y - b * x) * invdet, 0);
+
+	// Inverse of getWorldRotation(): a root object's up vector at rotation r is (-sin r, cos r)
+	const float r = tinyvec::radians(world.z);
+	const float ux = -sinf(r), uy = cosf(r);
+	const Vector up((d * ux - c * uy) * invdet, (a * uy - b * ux) * invdet, 0);
+	MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), up, local.z);
+	return local;
+}
+
 void RenderObject::fhTo(bool fh)
 {
 	if (fh != _fh)
