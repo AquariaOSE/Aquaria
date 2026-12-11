@@ -18,7 +18,6 @@ You should have received a copy of the GNU General Public License
 along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
-#include "../BBGE/MathFunctions.h"
 
 #include "Entity.h"
 #include "DSQ.h"
@@ -294,16 +293,16 @@ bool Entity::checkSplash(const Vector &o)
 		if (!wasUnderWater && waterBubble)
 		{
 			Vector diff = position - waterBubble->nodes[0].position;
-			angle = MathFunctions::getAngleToVector(diff, 0) + 180;
+			angle = diff.getAngleDeg(180);
 		}
 		else if (wasUnderWater && lastWaterBubble)
 		{
 			Vector diff = position - lastWaterBubble->nodes[0].position;
-			angle = MathFunctions::getAngleToVector(diff, 0);
+			angle = diff.getAngleDeg(0);
 		}
 		else
 		{
-			angle = MathFunctions::getAngleToVector(vel+vel2, 0);
+			angle = (vel+vel2).getAngleDeg();
 		}
 		dsq->spawnParticleEffect("Splash", check, angle);
 	}
@@ -1614,7 +1613,7 @@ void Entity::updateBoneLock()
 			lockObj = boneLock.entity;
 
 		Vector posAndRot = lockObj->getWorldPositionAndRotation();
-		Vector currentOffset = getRotatedVector(boneLock.circleOffset, posAndRot.z - boneLock.origRot);
+		Vector currentOffset = boneLock.circleOffset.getRotatedDeg(posAndRot.z - boneLock.origRot);
 		posAndRot.z = 0;
 		position = posAndRot + currentOffset;
 		currentOffset.normalize2D();
@@ -1892,16 +1891,12 @@ void Entity::moveAround(Vector p, float dt, float spd, int dir)
 
 void Entity::moveTowardsAngle(float angle, float dt, float spd)
 {
-	const float ra = MathFunctions::toRadians(angle);
-	Vector p(sinf(ra)*16+position.x, cosf(ra)*16+position.y);
-	moveTowards(p, dt, spd);
+	moveTowards(position + Vector::FromDeg(angle)*16, dt, spd);
 }
 
 void Entity::moveAroundAngle(float angle, float dt, float spd, int dir)
 {
-	const float ra = MathFunctions::toRadians(angle);
-	Vector p(sinf(ra)*16+position.x, cosf(ra)*16+position.y);
-	moveAround(p, dt, spd, dir);
+	moveAround(position + Vector::FromDeg(angle)*16, dt, spd, dir);
 }
 
 void Entity::moveTowardsTarget(float dt, float spd, size_t t)

@@ -19,7 +19,6 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "Vector.h"
-#include "MathFunctions.h"
 #include "Base.h"
 #include <float.h>
 #include <algorithm>
@@ -34,16 +33,33 @@ void Vector::rotate2D360(float angle)
 
 void Vector::rotate2DRad(float rad)
 {
-	float ox=x,oy=y;
-	x = cosf(rad)*ox - sinf(rad)*oy;
-	y = sinf(rad)*ox + cosf(rad)*oy;
+	*this = getRotatedRad(rad);
 }
 
-Vector getRotatedVector(const Vector &vec, float degrees)
+Vector Vector::getRotatedRad(float rad) const
 {
-	Vector v = vec;
-	v.rotate2D360(degrees);
-	return v;
+	return Vector(cosf(rad)*x - sinf(rad)*y, sinf(rad)*x + cosf(rad)*y);
+}
+
+Vector Vector::getRotatedDeg(float degrees) const
+{
+	return getRotatedRad(tinyvec::radians(degrees));
+}
+
+Vector Vector::FromDeg(float deg)
+{
+	const float r = tinyvec::radians(deg);
+	return Vector(sinf(r), -cosf(r));
+}
+
+float Vector::getAngleDeg(float offsetAngle /* = 0 */) const
+{
+	if (x == 0 && y == 0)
+		return offsetAngle - 90;
+	float angle = tinyvec::degrees(atan2f(y, x)) + 90;
+	if (angle >= 180)
+		angle -= 360;
+	return angle + offsetAngle;
 }
 
 // note update this from float lerp
@@ -53,8 +69,10 @@ Vector lerp(const Vector &v1, const Vector &v2, float dt, int lerpType)
 	{
 		case LERP_EASE:
 		{
+			const float t2 = dt * dt;
+			const float t3 = t2 * dt;
 			// ease in and out
-			return v1*(2*(dt*dt*dt)-3*sqr(dt)+1) + v2*(3*sqr(dt) - 2*(dt*dt*dt));
+			return v1*(2*(t3)-3*t2+1) + v2*(3*t2 - 2*t3);
 		}
 		case LERP_EASEIN:
 		{
@@ -130,14 +148,7 @@ void VectorPath::addPathNode(Vector v, float p)
 
 void VectorPath::flip()
 {
-	std::vector<VectorPathNode> copyNodes;
-	copyNodes = pathNodes;
-	pathNodes.clear();
-	for (int i = copyNodes.size()-1; i >=0; i--)
-	{
-		copyNodes[i].percent = 1 - copyNodes[i].percent;
-		pathNodes.push_back(copyNodes[i]);
-	}
+	std::reverse(pathNodes.begin(), pathNodes.end());
 }
 
 void VectorPath::realPercentageCalc()

@@ -363,6 +363,16 @@ public:
 
 	 void rotate2DRad(float rad);
 	 void rotate2D360(float angle);
+
+
+	// Unit vector for a rotation of deg degrees, clockwise. 0 deg = up = (0, -1)
+	static Vector FromDeg(float deg);
+
+	// Inverse of FromDeg(), in [-180, 180) before adding offsetAngle
+	float getAngleDeg(float degOffset = 0) const;
+
+	Vector getRotatedRad(float rad) const;
+	Vector getRotatedDeg(float degrees) const;
 };
 
 
@@ -527,8 +537,6 @@ public:
 		return data;
 	}
 };
-
-Vector getRotatedVector(const Vector &vec, float degrees);
 
 inline Vector lerp(const Vector &v1, const Vector &v2, float t)
 {

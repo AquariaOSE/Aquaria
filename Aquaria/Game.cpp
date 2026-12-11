@@ -24,7 +24,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <algorithm>
 #include "../BBGE/Gradient.h"
 #include "../BBGE/AfterEffect.h"
-#include "../BBGE/MathFunctions.h"
 #include "../BBGE/DebugFont.h"
 #include "../BBGE/RoundedRect.h"
 #include "../BBGE/SimpleIStringStream.h"
@@ -3935,7 +3934,7 @@ void Game::updateCursor(float dt)
 		if (avatar)
 		{
 			Vector vec = dsq->getGameCursorPosition() - avatar->position;
-			dsq->cursor->rotation.z = MathFunctions::getAngleToVector(vec, 90);
+			dsq->cursor->rotation.z = vec.getAngleDeg(90);
 		}
 	}
 	else

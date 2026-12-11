@@ -50,7 +50,6 @@ set(BBGE_SRCS
     Joystick.h
     Localization.cpp
     Localization.h
-    MathFunctions.h
     MT.cpp
     MT.h
     OpenGLStubs.h

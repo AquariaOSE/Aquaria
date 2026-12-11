@@ -19,7 +19,6 @@ along with this program; if not, write to the Free Software
 Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "../BBGE/AfterEffect.h"
-#include "../BBGE/MathFunctions.h"
 
 #include "Avatar.h"
 #include "Game.h"
@@ -200,8 +199,7 @@ Vector Avatar::getForwardAim()
 	Vector aim = getForward();
 	// getForward() points toward Naija's head, but it makes more sense
 	// to shoot in the direction she's facing, so rotate the aim vector.
-	aim = getRotatedVector(aim, isfh() ? 90 : -90);
-	return aim;
+	return aim.getRotatedDeg(isfh() ? 90 : -90);
 }
 
 void Avatar::onAnimationKeyPassed(int key)
@@ -4461,15 +4459,15 @@ void Avatar::splash(bool down)
 		if (waterBubble)
 		{
 			Vector diff = position - waterBubble->nodes[0].position;
-			a = MathFunctions::getAngleToVector(diff, 180);
+			a = diff.getAngleDeg(180);
 		}
 		else if (lastWaterBubble)
 		{
 			Vector diff = position - lastWaterBubble->nodes[0].position;
-			a = MathFunctions::getAngleToVector(diff, 0);
+			a = diff.getAngleDeg();
 		}
 		else
-			a = MathFunctions::getAngleToVector(vel+vel2, 0);
+			a = (vel+vel2).getAngleDeg();
 	}
 
 	dsq->spawnParticleEffect("Splash", position, a);
@@ -4676,7 +4674,7 @@ void Avatar::updateFormVisualEffects(float dt)
 		lightFormGlow->position = this->position;
 		lightFormGlowCone->position = this->position;
 
-		const float angle = MathFunctions::getAngleToVector(getVectorToCursorFromScreenCentre());
+		const float angle = getVectorToCursorFromScreenCentre().getAngleDeg();
 
 		//lightFormGlowCone->rotation.interpolateTo(Vector(0,0,angle), 0.1);
 		lightFormGlowCone->rotation = Vector(0,0,angle);

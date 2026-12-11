@@ -23,8 +23,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Game.h"
 #include "RenderBase.h"
 
-#include "../BBGE/MathFunctions.h"
-
 Beam::Beams Beam::beams;
 
 Beam::Beam(Vector pos, float angle, unsigned maxrangeTiles) : Quad()
@@ -84,10 +82,7 @@ void Beam::killAllBeams()
 
 void Beam::trace()
 {
-	float angle = MathFunctions::toRadians(this->angle);
-
-
-	const Vector mov(sinf(angle), cosf(angle));
+	const Vector mov = Vector::FromDeg(angle);
 	TileVector t(position);
 	Vector startTile(t.x, t.y);
 

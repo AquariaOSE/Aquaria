@@ -3,7 +3,6 @@
 #include "Avatar.h"
 #include "Shot.h"
 #include "Hair.h"
-#include "../BBGE/MathFunctions.h"
 
 Vector lastCollidePosition;
 
@@ -129,11 +128,9 @@ CollisionResult collideCircleVsLine(const CollideQuad *r, const Vector &start, c
 
 CollisionResult collideCircleVsLineAngle(const CollideQuad *r, float angle, float startLen, float endLen, float radius, const Vector &basePos)
 {
-	float rads = MathFunctions::toRadians(angle);
-	float sinv = sinf(rads);
-	float cosv = cosf(rads);
-	Vector start=Vector(sinv,cosv)*startLen + basePos;
-	Vector end=Vector(sinv,cosv)*endLen + basePos;
+	const Vector dir = Vector::FromDeg(angle);
+	Vector start=dir*startLen + basePos;
+	Vector end=dir*endLen + basePos;
 
 	CollisionResult res;
 	res.collided = isTouchingLine(start, end, r->position, radius+r->collideRadius, &res.pos);

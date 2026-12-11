@@ -20,7 +20,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 
 #include "SceneEditor.h"
-#include "../BBGE/MathFunctions.h"
 #include "Image.h"
 #include "../BBGE/Gradient.h"
 #include "../BBGE/DebugFont.h"
@@ -1486,7 +1485,7 @@ void SceneEditor::skinLevel(int minX, int minY, int maxX, int maxY)
 			{
 				wallNormal = game->getWallNormal(t.worldVector(), 5, OT_MASK_BLACK);
 				offset = wallNormal*(-TILE_SIZE*0.6f);
-				rot = MathFunctions::getAngleToVector(wallNormal);
+				rot = wallNormal.getAngleDeg();
 				addTile = true;
 			}
 

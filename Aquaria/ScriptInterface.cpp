@@ -66,8 +66,6 @@ extern "C" {
 #include "SplineQuad.h"
 
 
-#include "MathFunctions.h"
-
 #undef quad // avoid conflict with quad precision types
 
 // Define this to 1 to check types of pointers passed to functions,
@@ -3256,11 +3254,7 @@ luaFunc(entity_addRandomVel)
 	Vector add;
 	if (e && len)
 	{
-		int angle = int(rand()%360);
-		float a = MathFunctions::toRadians(angle);
-		add.x = sinf(a);
-		add.y = cosf(a);
-		add.setLength2D(len);
+		add = Vector::FromDeg(float(rand()%360)) * len;
 		e->vel += add;
 	}
 	luaReturnVec2(add.x, add.y);
@@ -4140,8 +4134,7 @@ luaFunc(entity_getAimVector)
 				a += adjust;
 			}
 		}
-		a = MathFunctions::toRadians(a);
-		aim = Vector(sinf(a)*len, cosf(a)*len);
+		aim = Vector::FromDeg(a) * len;
 	}
 	luaReturnVec2(aim.x, aim.y);
 }

@@ -21,7 +21,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "SkeletalSprite.h"
 #include "Core.h"
 #include "Particles.h"
-#include "MathFunctions.h"
 #include "SimpleIStringStream.h"
 #include "ReadXML.h"
 #include "RenderBase.h"
@@ -179,44 +178,32 @@ void Bone::updateSegment(float dt, Bone *b, const Vector &diff)
 {
 	const float lensq = diff.getSquaredLength2D();
 
-	float angle = -1;
 	if (lensq > sqr(maxDist))
 	{
 		Vector useDiff = diff;
 		useDiff.setLength2D(maxDist);
-		Vector reallyUseDiff = diff - useDiff;
-		b->position += reallyUseDiff;
-
-		MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), diff, angle);
+		b->position += diff - useDiff;
 	}
 	else if (lensq > sqr(minDist))
-	{
 		b->position += diff*dt*3;
+	else
+		return;
 
-		MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), diff, angle);
+	const float angle = diff.getAngleDeg(180);
 
-
-	}
-	if (angle != -1)
+	if (b->rotation.z >= 270 && angle < 90)
 	{
-
-
-		if (b->rotation.z >= 270 && angle < 90)
-		{
-			b->rotation.stop();
-			b->rotation.z -= 360;
-		}
-
-		if (b->rotation.z <= 90 && angle > 270)
-		{
-			b->rotation.stop();
-			b->rotation.z += 360;
-		}
-
-
-		b->rotation.interpolateTo(Vector(0,0,angle), b->segmentRotInterpTime);
+		b->rotation.stop();
+		b->rotation.z -= 360;
 	}
 
+	if (b->rotation.z <= 90 && angle > 270)
+	{
+		b->rotation.stop();
+		b->rotation.z += 360;
+	}
+
+	b->rotation.interpolateTo(Vector(0,0,angle), b->segmentRotInterpTime);
 }
 
 void Bone::updateSegments(float dt)

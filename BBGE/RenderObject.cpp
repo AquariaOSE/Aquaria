@@ -20,7 +20,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "RenderObject.h"
 #include "Core.h"
-#include "MathFunctions.h"
 #include "RenderBase.h"
 
 #include <assert.h>
@@ -159,11 +158,11 @@ float RenderObject::getWorldRotation() const
 
 Vector RenderObject::getWorldPositionAndRotation() const
 {
-	// Column 1 is where the local up vector (0,1) points in world space
+	// Column 1 is where local (0,1) points in world space; the object faces the opposite way.
+	// +180 instead of negating keeps the result in [0, 360)
 	const mat4 m = matrixChain(this);
-	Vector orig(m[3][0], m[3][1], 0);
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), Vector(m[1][0], m[1][1]), orig.z);
-	return orig;
+	const Vector t(m[1][0], m[1][1]);
+	return Vector(m[3][0], m[3][1], t.getAngleDeg(180));
 }
 
 Vector RenderObject::getWorldCollidePosition(const Vector &vec) const
@@ -202,11 +201,10 @@ Vector RenderObject::worldToLocalPositionAndRotation(const Vector &world) const
 	const float x = world.x - m[3][0], y = world.y - m[3][1];
 	Vector local((d * x - c * y) * invdet, (a * y - b * x) * invdet, 0);
 
-	// Inverse of getWorldRotation(): a root object's up vector at rotation r is (-sin r, cos r)
-	const float r = tinyvec::radians(world.z);
-	const float ux = -sinf(r), uy = cosf(r);
-	const Vector up((d * ux - c * uy) * invdet, (a * uy - b * ux) * invdet, 0);
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), up, local.z);
+	// Inverse of getWorldPositionAndRotation(): map world (0,1) at the requested rotation back to local space
+	const Vector u = -Vector::FromDeg(world.z);
+	const Vector up((d * u.x - c * u.y) * invdet, (a * u.y - b * u.x) * invdet, 0);
+	local.z = up.getAngleDeg(180);
 	return local;
 }
 
@@ -577,13 +575,12 @@ void RenderObject::deathNotify(RenderObject *r)
 void RenderObject::lookAt(const Vector &pos, float t, float minAngle, float maxAngle, float offset)
 {
 	Vector myPos = this->getWorldPosition();
-	float angle = 0;
 
 	if (myPos.x == pos.x && myPos.y == pos.y)
 	{
 		return;
 	}
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(myPos, pos, angle);
+	float angle = (pos - myPos).getAngleDeg(180);
 
 	RenderObject *p = parent;
 	while (p)
@@ -683,8 +680,7 @@ void RenderObject::safeKill()
 
 Vector RenderObject::getNormal() const
 {
-	float a = MathFunctions::toRadians(getAbsoluteRotation().z);
-	return Vector(sinf(a),cosf(a));
+	return Vector::FromDeg(getAbsoluteRotation().z);
 }
 
 void RenderObject::rotateToVec(const Vector &addVec, float time, float offsetAngle)
@@ -695,7 +691,7 @@ void RenderObject::rotateToVec(const Vector &addVec, float time, float offsetAng
 		return;
 	}
 
-	const float angle = MathFunctions::getAngleToVector(addVec, offsetAngle);
+	const float angle = addVec.getAngleDeg(offsetAngle);
 
 	// Make the interpolation take the short way around
 	if (rotation.z <= -90 && angle >= 90)

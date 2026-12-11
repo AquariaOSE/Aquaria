@@ -20,8 +20,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 */
 #include "Segmented.h"
 
-#include "../BBGE/MathFunctions.h"
-
 Segmented::Segmented(float minDist, float maxDist) : minDist(minDist), maxDist(maxDist)
 {
 	sqrMinDist = sqr(minDist);
@@ -77,8 +75,7 @@ void Segmented::updateSegment(int i, const Vector &diff)
 		segments[i]->position += diff*0.05f;
 	}
 
-	float angle;
-	MathFunctions::calculateAngleBetweenVectorsInDegrees(Vector(0,0,0), diff, angle);
+	const float angle = diff.getAngleDeg(180);
 	segments[i]->rotation.interpolateTo(Vector(0,0,angle), 0.2f);
 }
 
