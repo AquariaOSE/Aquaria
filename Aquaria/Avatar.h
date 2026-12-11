@@ -360,8 +360,7 @@ protected:
 	bool flourish;
 	bool blockSinging;
 	bool _isUnderWater;
-	Path *lastWaterBubble;
-	bool lastJumpOutFromWaterBubble;
+	Path *lastWaterBubble; // set while in air if jumped out of WB, NULL if not, or if in water that's not a bubble
 	int spiritEnergyAbsorbed;
 	float formAbilityDelay;
 	Vector bodyPosition;

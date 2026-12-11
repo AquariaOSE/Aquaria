@@ -3512,7 +3512,6 @@ Avatar::Avatar() : Entity(), ActionMapper()
 	boneFish2 = 0;
 
 	lastWaterBubble = 0;
-	lastJumpOutFromWaterBubble = false;
 
 	lastBurstType = BURST_NONE;
 	dsq->loops.shield = BBGE_AUDIO_NOCHANNEL;
@@ -4413,10 +4412,8 @@ void Avatar::onExitState(int action)
 void Avatar::splash(bool down)
 {
 	if (splashDelay > 0)
-	{
-		lastJumpOutFromWaterBubble = false;
 		return;
-	}
+
 	splashDelay = SPLASH_INTERVAL;
 
 	if (down)
@@ -4452,23 +4449,18 @@ void Avatar::splash(bool down)
 
 	float a = 0;
 
-	if (waterBubble || lastJumpOutFromWaterBubble)
+	if (waterBubble)
 	{
-		lastJumpOutFromWaterBubble = false;
-
-		if (waterBubble)
-		{
-			Vector diff = position - waterBubble->nodes[0].position;
-			a = diff.getAngleDeg(180);
-		}
-		else if (lastWaterBubble)
-		{
-			Vector diff = position - lastWaterBubble->nodes[0].position;
-			a = diff.getAngleDeg();
-		}
-		else
-			a = (vel+vel2).getAngleDeg();
+		Vector diff = position - waterBubble->nodes[0].position;
+		a = diff.getAngleDeg(180);
 	}
+	else if (lastWaterBubble)
+	{
+		Vector diff = position - lastWaterBubble->nodes[0].position;
+		a = diff.getAngleDeg();
+	}
+	else
+		a = (vel+vel2).getAngleDeg();
 
 	dsq->spawnParticleEffect("Splash", position, a);
 }
@@ -5332,115 +5324,79 @@ void Avatar::onUpdate(float dt)
 	// JUMPING OUT
 	if (!_isUnderWater && state.wasUnderWater)
 	{
+		Path *currentWaterBubble = waterBubble;
+		waterBubble = 0;
+		splash(false);
+		if(currentWaterBubble)
+			lastWaterBubble = currentWaterBubble;
 
-		// "falling" out, not bursting out
-		int fallOutSpeed = 200;
-		/*
-		if (waterBubble)
-			fallOutSpeed = 400;
-		*/
-		//bool waterBubbleRect = (waterBubble && waterBubble->pathShape == PATHSHAPE_RECT);
 
-		//&& !waterBubbleRect
-		/*if (!riding && (!bursting && vel.isLength2DIn(fallOutSpeed)))
+		if (dsq->continuity.form != FORM_FISH)
 		{
-
-			if (waterBubble)
-			{
-				// prevent from falling out
-				// if circle, clamp
-				waterBubble->clampPosition(&position);
-				vel *= 0.5f;
-				startBurstCommon();
-			}
-			else
-			{
-				if (!game->waterLevel.isInterpolating())
-				{
-					if (vel.y < 0)
-						vel.y = -vel.y*0.5f;
-					position.y = game->waterLevel.x + collideRadius;
-				}
-			}
+			vel *= vars->jumpVelocityMod; // 1.25f;
+			vel.capLength2D(2000);
+			currentMaxSpeed *= 2.0f;
 		}
-		else*/
+		else
 		{
-			if (waterBubble)
-				lastJumpOutFromWaterBubble = true;
-			else
-				lastJumpOutFromWaterBubble = false;
-
-			lastWaterBubble = waterBubble;
-			waterBubble = 0;
-			splash(false);
-
-			if (dsq->continuity.form != FORM_FISH)
-			{
-				vel *= vars->jumpVelocityMod; // 1.25f;
-				vel.capLength2D(2000);
-				currentMaxSpeed *= 2.0f;
-			}
-			else
-			{
-				vel *= 1.5f;
-				vel.capLength2D(1500);
-				currentMaxSpeed *= 1.5f;
-			}
-
-			// total max speed
-			fallGravityTimer = 0.0;
-
-			wakeEmitter.stop();
-			biteTimer = 0;
-			//stopBurst();
-
-			// if first time
-			if (!dsq->mod.isActive() && dsq->continuity.getFlag("leftWater")==0 && game->sceneName.find("veil")!=std::string::npos)
-			{
-				setInvincible(true);
-				setv(EV_NOINPUTNOVEL, 0);
-
-				setWasUnderWater();
-
-				if (vel.y > -500)
-					vel.y = -500;
-				dsq->continuity.setFlag("leftWater", 1);
-
-				core->sound->fadeMusic(SFT_OUT, 2);
-				//("Veil");
-				game->avatar->disableInput();
-				dsq->gameSpeed.interpolateTo(0.1f, 0.5f);
-
-				//dsq->sound->setMusicFader(0.5, 0.5);
-				core->sound->playSfx("NaijaGasp");
-				core->run(0.75);
-
-
-
-				dsq->voiceOnce("Naija_VeilCrossing");
-				core->run(10*0.1f);
-
-				dsq->gameSpeed.interpolateTo(1, 0.2f);
-
-				dsq->sound->playMusic("Veil", SLT_LOOP, SFT_CROSS, 20);
-
-				//dsq->sound->setMusicFader(1.0, 1);
-
-				game->avatar->enableInput();
-
-				setv(EV_NOINPUTNOVEL, 1);
-
-				setInvincible(false);
-
-				//dsq->continuity.setFlag("leftWater", 0);
-
-			}
-
-
-			state.outOfWaterTimer = 0;
-			state.outOfWaterVel = vel;
-			//startBackFlip();
+			vel *= 1.5f;
+			vel.capLength2D(1500);
+			currentMaxSpeed *= 1.5f;
 		}
+
+		// total max speed
+		fallGravityTimer = 0.0;
+
+		wakeEmitter.stop();
+		biteTimer = 0;
+		//stopBurst();
+
+		// if first time
+		if (!dsq->mod.isActive() && dsq->continuity.getFlag("leftWater")==0 && game->sceneName.find("veil")!=std::string::npos)
+		{
+			setInvincible(true);
+			setv(EV_NOINPUTNOVEL, 0);
+
+			setWasUnderWater();
+
+			if (vel.y > -500)
+				vel.y = -500;
+			dsq->continuity.setFlag("leftWater", 1);
+
+			core->sound->fadeMusic(SFT_OUT, 2);
+			//("Veil");
+			game->avatar->disableInput();
+			dsq->gameSpeed.interpolateTo(0.1f, 0.5f);
+
+			//dsq->sound->setMusicFader(0.5, 0.5);
+			core->sound->playSfx("NaijaGasp");
+			core->run(0.75);
+
+
+
+			dsq->voiceOnce("Naija_VeilCrossing");
+			core->run(10*0.1f);
+
+			dsq->gameSpeed.interpolateTo(1, 0.2f);
+
+			dsq->sound->playMusic("Veil", SLT_LOOP, SFT_CROSS, 20);
+
+			//dsq->sound->setMusicFader(1.0, 1);
+
+			game->avatar->enableInput();
+
+			setv(EV_NOINPUTNOVEL, 1);
+
+			setInvincible(false);
+
+			//dsq->continuity.setFlag("leftWater", 0);
+
+		}
+
+
+		state.outOfWaterTimer = 0;
+		state.outOfWaterVel = vel;
+
 
 		if (currentMaxSpeed > dsq->v.maxOutOfWaterSpeed)
 		{
@@ -5474,6 +5430,8 @@ void Avatar::onUpdate(float dt)
 		}
 
 	}
+	else if(waterBubble)
+		lastWaterBubble = waterBubble;
 
 	state.wasUnderWater = _isUnderWater;
 
