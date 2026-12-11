@@ -9130,15 +9130,15 @@ static bool _entityDistanceEq(const EntityDistancePair& a, const EntityDistanceP
 }
 
 template<typename F>
-static size_t _entityFilterT(lua_State *L, F& func)
+static size_t _entityFilterT(lua_State *L, F& func, int begin)
 {
-	const Vector p(lua_tonumber(L, 1), lua_tonumber(L, 2));
-	const float radius = lua_tonumber(L, 3);
-	const Entity *ignore = lua_isuserdata(L, 4) ? entity(L, 4) : NULL;
-	const EntityType et = lua_isnumber(L, 5) ? (EntityType)lua_tointeger(L, 5) : ET_NOTYPE;
-	const DamageType dt = lua_isnumber(L, 6) ? (DamageType)lua_tointeger(L, 6) : DT_NONE;
-	const int lrStart = lua_isnumber(L, 7) ? lua_tointeger(L, 7) : -1;
-	const int lrEnd = lua_isnumber(L, 8) ? lua_tointeger(L, 8) : -1;
+	const Vector p(lua_tonumber(L, begin), lua_tonumber(L, begin+1));
+	const float radius = lua_tonumber(L, begin+2);
+	const Entity *ignore = lua_isuserdata(L, begin+3) ? entity(L, begin+3) : NULL;
+	const EntityType et = lua_isnumber(L, begin+4) ? (EntityType)lua_tointeger(L, begin+4) : ET_NOTYPE;
+	const DamageType dt = lua_isnumber(L, begin+5) ? (DamageType)lua_tointeger(L, begin+5) : DT_NONE;
+	const int lrStart = lua_isnumber(L, begin+6) ? lua_tointeger(L, begin+6) : -1;
+	const int lrEnd = lua_isnumber(L, begin+7) ? lua_tointeger(L, begin+7) : -1;
 
 	const float sqrRadius = radius * radius;
 	float distsq;
@@ -9170,64 +9170,62 @@ static size_t _entityFilterT(lua_State *L, F& func)
 	return added;
 }
 
-struct StaticEntityFilter
+struct VectorEntityFilter
 {
+	VectorEntityFilter(std::vector<EntityDistancePair>& dst) : _dst(dst) {}
+
 	inline void add(lua_State *L, Entity *e, float distsq)
 	{
-		filteredEntities.push_back(std::make_pair(e, distsq));
+		_dst.push_back(std::make_pair(e, distsq));
 	}
+
+	std::vector<EntityDistancePair> &_dst;
 };
 
-static size_t _entityFilter(lua_State *L)
+static size_t _entityFilterVec(lua_State *L, std::vector<EntityDistancePair>& dst, int begin, bool terminator)
 {
-	StaticEntityFilter filt;
-	const size_t added = _entityFilterT(L, filt);
+	size_t prevsize = dst.size();
+	VectorEntityFilter filt(dst);
+	const size_t added = _entityFilterT(L, filt, begin);
 	if(added)
 	{
-		std::sort(filteredEntities.begin(), filteredEntities.end(), _entityDistanceCmp);
-		std::vector<EntityDistancePair>::iterator newend = std::unique(filteredEntities.begin(), filteredEntities.end(), _entityDistanceEq);
-		filteredEntities.resize(std::distance(filteredEntities.begin(), newend));
+		std::sort(dst.begin(), dst.end(), _entityDistanceCmp);
+		if(prevsize)
+		{
+			std::vector<EntityDistancePair>::iterator newend = std::unique(dst.begin(), dst.end(), _entityDistanceEq);
+			dst.resize(std::distance(dst.begin(), newend));
+		}
 	}
 
 	// Add terminator if there is none
-	if(!filteredEntities.size() || filteredEntities.back().first)
-		filteredEntities.push_back(std::make_pair((Entity*)NULL, 0.0f)); // terminator
-
-	filteredEntityIdx = 0; // Reset getNextFilteredEntity() iteration index
+	if(terminator && (!dst.size() || dst.back().first))
+		dst.push_back(std::make_pair((Entity*)NULL, 0.0f)); // terminator
 
 	return added;
 }
 
-struct EntityFilterTableWriter
-{
-	EntityFilterTableWriter() : _idx(0) {}
-	inline void add(lua_State *L, Entity *e, float distsq)
-	{
-		luaPushPointer(L, e);
-		lua_rawseti(L, -2, ++_idx);
-	}
-	unsigned _idx;
-};
-
-/// filterNearestEntities(float x, float y, float radius = 0, Entity|NoObj? ignore, EntityType? type, DamageType? dt, Layer? lrStart, Layer? lrEnd) -> int
+/// filterNearestEntities(float x, float y, float radius = 0, Entity|NoObj? ignore, EntityType? type, DamageType? dt, Layer? lrStart, Layer? lrEnd) -> int; deprecated("Use getNearestFilteredEntities() instead")
 /// Fills the list read by getNextFilteredEntity(), sorted by distance; radius <= 0 = unlimited. Returns the count.
 luaFunc(filterNearestEntities)
 {
+	filteredEntityIdx = 0; // Reset getNextFilteredEntity() iteration index
 	filteredEntities.clear();
-	luaReturnInt(_entityFilter(L));
+	luaReturnInt(_entityFilterVec(L, filteredEntities, 1, true));
 }
 
 // LUAWTF-NOTE(weird): dedup is `std::unique` after sorting by distance: an entity found again from another center has a different distsq, isn't adjacent, and stays duplicated; distances from different centers are mixed in one list
-/// filterNearestEntitiesAdd(float x, float y, float radius = 0, Entity|NoObj? ignore, EntityType? type, DamageType? dt, Layer? lrStart, Layer? lrEnd) -> int
+/// filterNearestEntitiesAdd(float x, float y, float radius = 0, Entity|NoObj? ignore, EntityType? type, DamageType? dt, Layer? lrStart, Layer? lrEnd) -> int; deprecated("Use getNearestFilteredEntities() instead")
+/// Like filterNearestEntities(), but adds to the existing list.
 luaFunc(filterNearestEntitiesAdd)
 {
+	filteredEntityIdx = 0;
 	// Remove terminator if there is one
 	if(filteredEntities.size() && !filteredEntities.back().first)
 		filteredEntities.pop_back();
-	luaReturnInt(_entityFilter(L));
+	luaReturnInt(_entityFilterVec(L, filteredEntities, 1, true));
 }
 
-/// getNextFilteredEntity() -> Entity|NoObj, float
+/// getNextFilteredEntity() -> Entity|NoObj, float; deprecated("Use getNearestFilteredEntities() instead, and get the distance yourself if you need it")
 /// Second result: squared distance.
 luaFunc(getNextFilteredEntity)
 {
@@ -9239,64 +9237,113 @@ luaFunc(getNextFilteredEntity)
 	return 2;
 }
 
-// FIXME: make sure this is compatible with the android version. -- fg
+/// getNearestFilteredEntities([Entity] t, float x, float y, float radius = 0, Entity|NoObj? ignore, EntityType? type, DamageType? dt, Layer? lrStart, Layer? lrEnd) -> [Entity]!, int
+/// Pass a table to fill. Entities are sorted by distance.
+luaFunc(getNearestFilteredEntities)
+{
+	luaL_checktype(L, 1, LUA_TTABLE);
+	std::vector<EntityDistancePair> dst;
+	const size_t n = _entityFilterVec(L, dst, 2, false);
+
+	// Leave the table where it is, everything else can go
+	lua_settop(L, 1);
+
+	for(size_t i = 0; i < n; ++i)
+	{
+		luaPushPointerNonNull(L, dst[i].first);
+		lua_rawseti(L, 1, i+1);
+	}
+
+	// Terminator to make ipairs() work in case there was something else in the table
+	lua_pushnil(L);
+	lua_rawseti(L, 1, n+1);
+
+	lua_pushinteger(L, n);
+	return 2;
+}
+
+// Object lists: returns the table at tabidx, or a new one if there is none there
+static int beginThingList(lua_State *L, int tabidx, int sizehint)
+{
+	if(lua_istable(L, tabidx))
+	{
+		lua_settop(L, tabidx);
+		return tabidx;
+	}
+	lua_createtable(L, sizehint, 0);
+	return lua_gettop(L);
+}
+
+// Expects the table on top of the stack
+static int endThingList(lua_State *L, int n)
+{
+	lua_pushnil(L); // stops ipairs() before old entries of a reused table
+	lua_rawseti(L, -2, n + 1);
+	lua_pushinteger(L, n);
+	return 2;
+}
+
 /// getEntityList([Entity]? t) -> [Entity]!, int
-/// Fills t (or a new table) from index 1; the count tells where valid entries end (t isn't cleared).
+/// Fills t (or a new table) from index 1, followed by nil. Returns the table and the count.
 luaFunc(getEntityList)
 {
-	int tabidx = 1;
-	if(!lua_istable(L, tabidx))
-	{
-		lua_createtable(L, (int)dsq->entities.size(), 0); // rough guess
-		tabidx = lua_gettop(L);
-	}
-	int i = 1; // always next index
+	const int tabidx = beginThingList(L, 1, (int)dsq->entities.size());
+	int n = 0;
 	FOR_ENTITIES(ep)
 	{
-		Entity *e = *ep;
-		luaPushPointerNonNull(L, e);
-		lua_rawseti(L, tabidx, i++);
+		luaPushPointerNonNull(L, *ep);
+		lua_rawseti(L, tabidx, ++n);
 	}
-	lua_pushinteger(L, (lua_Integer)i - 1);
-	return 2;
+	return endThingList(L, n);
 }
 
-// FIXME: make sure this is compatible with the android version. -- fg
-static int getEntityListInRange(lua_State *L, const Vector& pos, float range, int tabidx)
+// pos == NULL: empty list
+static int getEntityListInRange(lua_State *L, const Vector *pos, float range, int tabidx)
 {
-	if(!lua_istable(L, tabidx))
+	tabidx = beginThingList(L, tabidx, 0);
+	int n = 0;
+	if(pos)
 	{
-		lua_newtable(L);
-		tabidx = lua_gettop(L);
-	}
-	int i = 1; // always next index
-	FOR_ENTITIES(ep)
-	{
-		Entity *e = *ep;
-		if((e->position - pos).isLength2DIn(range))
+		FOR_ENTITIES(ep)
 		{
-			luaPushPointerNonNull(L, e);
-			lua_rawseti(L, tabidx, i++);
+			Entity *e = *ep;
+			if((e->position - *pos).isLength2DIn(range))
+			{
+				luaPushPointerNonNull(L, e);
+				lua_rawseti(L, tabidx, ++n);
+			}
 		}
 	}
-	lua_pushinteger(L, (lua_Integer)i - 1);
-	return 2;
+	return endThingList(L, n);
 }
 
-/// entity_getEntityListInRange(Entity e, float range, [Entity]? t) -> [Entity]?, int?
+/// entity_getEntityListInRange(Entity e, float range, [Entity]? t) -> [Entity]!, int
+/// Invalid e: empty list
 luaFunc(entity_getEntityListInRange)
 {
-	Entity *me = entity(L);
-	if(!me)
-		luaReturnNil();
-	return getEntityListInRange(L, me->position, lua_tonumber(L, 2), 3);
+	const Entity *me = entity(L);
+	return getEntityListInRange(L, me ? &me->position : NULL, lua_tonumber(L, 2), 3);
 }
 
-/// vector_getEntityListInRange(float x, float y, float range) -> [Entity]?, int?
+/// vector_getEntityListInRange(float x, float y, float range, [Entity]? t) -> [Entity]!, int
 luaFunc(vector_getEntityListInRange)
 {
-	Vector pos(lua_tonumber(L, 1), lua_tonumber(L, 2));
-	return getEntityListInRange(L, pos, lua_tonumber(L, 3), 4);
+	const Vector pos(lua_tonumber(L, 1), lua_tonumber(L, 2));
+	return getEntityListInRange(L, &pos, lua_tonumber(L, 3), 4);
+}
+
+/// getAllNodes([Node]? t) -> [Node]!, int
+/// Fills t (or a new table) from index 1, followed by nil. Returns the table and the count.
+luaFunc(getAllNodes)
+{
+	const size_t num = game->getNumPaths();
+	const int tabidx = beginThingList(L, 1, (int)num);
+	for(size_t i = 0; i < num; ++i)
+	{
+		luaPushPointerNonNull(L, game->getPath(i));
+		lua_rawseti(L, tabidx, (int)(i + 1));
+	}
+	return endThingList(L, (int)num);
 }
 
 /// getEntity(string name) -> Entity|NoObj!
@@ -12163,9 +12210,11 @@ static const struct {
 	luaRegister(filterNearestEntities),
 	luaRegister(filterNearestEntitiesAdd),
 	luaRegister(getNextFilteredEntity),
+	luaRegister(getNearestFilteredEntities),
 	luaRegister(getEntityList),
 	luaRegister(entity_getEntityListInRange),
 	luaRegister(vector_getEntityListInRange),
+	luaRegister(getAllNodes),
 
 	luaRegister(setStory),
 	luaRegister(getStory),
