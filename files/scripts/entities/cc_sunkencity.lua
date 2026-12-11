@@ -432,7 +432,7 @@ function update(me, dt)
 		return
 	end
 	
-	if isFlag(FLAG_SUNKENCITY_PUZZLE, SUNKENCITY_START) then
+	if v.node_start ~= 0 and isFlag(FLAG_SUNKENCITY_PUZZLE, SUNKENCITY_START) then
 		--start = getNode("start")
 		if node_isEntityIn(v.node_start, v.n) then
 			cutscene1(me)
