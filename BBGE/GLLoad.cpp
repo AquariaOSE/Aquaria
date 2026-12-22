@@ -3,7 +3,7 @@
 #ifdef BBGE_BUILD_OPENGL_STATIC
 
 bool lookup_all_glsyms() { return true; }
-bool void unload_all_glsyms() { return false; }
+void unload_all_glsyms() {}
 
 #else
 

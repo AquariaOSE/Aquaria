@@ -6,7 +6,7 @@ for line in io.lines"../files/data/stringbank.txt" do
             error("Parse error: " .. line)
         end
         str = str:gsub("|", "\\n")
-        str = "BANKSTRING(" .. id .. ", \"" .. str .. "\")"
+        str = "BANKSTRING(" .. id .. ", \"" .. str .. "\");"
         print(str)
         table.insert(out, str)
     end

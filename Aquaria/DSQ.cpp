@@ -568,15 +568,15 @@ void DSQ::takeScreenshotKey()
 static Quad *loading=0;
 
 static float loadingProgress = 0;
+#define LOAD_INITIAL	0  // Initial display (just so it's not empty)
+#define LOAD_PARTICLES	1  // After loading particles and shots
+#define LOAD_SOUNDCACHE	2  // After loading the sound cache
+#define LOAD_FONTS		3  // After loading fonts
+#define LOAD_GRAPHICS1	4  // After creating graphics resources
+#define LOAD_GRAPHICS2	5  // After creating more graphics resources
+#define LOAD_TEXTURES	6  // After loading textures to be precached
+#define LOAD_FINISHED	7  // All done!
 static const float loadingProgressTable[] = {
-	#define LOAD_INITIAL	0  // Initial display (just so it's not empty)
-	#define LOAD_PARTICLES	1  // After loading particles and shots
-	#define LOAD_SOUNDCACHE	2  // After loading the sound cache
-	#define LOAD_FONTS		3  // After loading fonts
-	#define LOAD_GRAPHICS1	4  // After creating graphics resources
-	#define LOAD_GRAPHICS2	5  // After creating more graphics resources
-	#define LOAD_TEXTURES	6  // After loading textures to be precached
-	#define LOAD_FINISHED	7  // All done!
 	0.01f, 0.07f, 0.20f, 0.23f, 0.24f, 0.25f, 0.89f, 1.00f,
 };
 
@@ -854,6 +854,7 @@ void DSQ::init()
 	SDL_Init(SDL_INIT_VIDEO);
 	if (fullscreen && !sdlVideoModeOK(user.video.displayindex, user.video.resx, user.video.resy, user.video.bits))
 	{
+		bool foundMode = false;
 #if SDL_VERSION_ATLEAST(2,0,0)
 		SDL_DisplayMode mode, closest;
 		mode.format = 0;
@@ -866,9 +867,10 @@ void DSQ::init()
 			user.video.resx = closest.w;
 			user.video.resy = closest.h;
 			user.video.hz = closest.refresh_rate;
+			foundMode = true;
 		}
-		else
 #endif
+		if (!foundMode)
 		{
 			// maybe we can force a sane resolution if SetVideoMode is going to fail...
 			user.video.resx = 800;
@@ -4334,7 +4336,7 @@ void DSQ::loadStringBank()
 {
 	stringbank.clear();
 
-#define BANKSTRING(id, str) stringbank.set(id, str);
+#define BANKSTRING(id, str) stringbank.set(id, str)
 #include "StringBank_gen.h"
 #undef BANKSTRING
 

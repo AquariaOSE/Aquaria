@@ -38,7 +38,7 @@ void GPUState::setBlend(BlendType bt)
 		return;
 
 	_blendType = bt;
-	if (unsigned(bt) < _BLEND_MAXSIZE)
+	if ((unsigned)bt < _BLEND_MAXSIZE)
 	{
 		glEnable(GL_BLEND);
 		const BlendParams& bp = s_blendParams[bt];

@@ -478,7 +478,7 @@ extern Game *game;
 inline
 ObsType Game::getGridRaw(const TileVector &tile) const
 {
-	return (unsigned(tile.x) < unsigned(MAX_GRID) && unsigned(tile.y) < unsigned(MAX_GRID))
+	return ((unsigned)tile.x < (unsigned)MAX_GRID && (unsigned)tile.y < (unsigned)MAX_GRID)
 		? ObsType(grid[tile.x][tile.y])
 		: OT_OUTOFBOUNDS;
 }
@@ -491,7 +491,7 @@ inline TileVector Game::getGridSize() const
 inline
 ObsType Game::getGrid(const TileVector &tile) const
 {
-	return (unsigned(tile.x) < unsigned(MAX_GRID) && unsigned(tile.y) < unsigned(MAX_GRID))
+	return ((unsigned)tile.x < (unsigned)MAX_GRID && (unsigned)tile.y < (unsigned)MAX_GRID)
 		? ObsType(grid[tile.x][tile.y] & OT_BLOCKING)
 		: OT_INVISIBLE;
 }
@@ -510,14 +510,14 @@ unsigned char *Game::getGridColumn(int tileX)
 inline
 void Game::setGrid(const TileVector &tile, ObsType v)
 {
-	if (unsigned(tile.x) < unsigned(MAX_GRID) && unsigned(tile.y) < unsigned(MAX_GRID))
+	if ((unsigned)tile.x < (unsigned)MAX_GRID && (unsigned)tile.y < (unsigned)MAX_GRID)
 		grid[tile.x][tile.y] = v;
 }
 
 inline
 void Game::addGrid(const TileVector &tile, ObsType v)
 {
-	if (unsigned(tile.x) < unsigned(MAX_GRID) && unsigned(tile.y) < unsigned(MAX_GRID))
+	if ((unsigned)tile.x < (unsigned)MAX_GRID && (unsigned)tile.y < (unsigned)MAX_GRID)
 		grid[tile.x][tile.y] |= v;
 }
 
