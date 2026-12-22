@@ -19,6 +19,7 @@ temp/*
 build/*
 build-*/*
 bin/*
+graphify-out/*
 
 *.patch
 *.diff
@@ -29,3 +30,6 @@ bin/*
 # zig build
 zig-out/
 zig-pkg/
+
+# Machine-specific notes
+*.local.md
