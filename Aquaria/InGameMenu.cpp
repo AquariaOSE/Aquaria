@@ -96,7 +96,7 @@ protected:
 	const IngredientData *lastIngredient;
 	Vector originalPosition;
 	void onUpdate(float dt) OVERRIDE;
-	DebugFont *label;
+	DebugText *label;
 	bool inCookSlot;
 	const IngredientData *ingredient;
 	Quad *lid;
@@ -420,7 +420,7 @@ FoodSlot::FoodSlot(int slot) : AquariaGuiQuad(), slot(slot)
 
 	renderQuad = false;
 
-	label = new DebugFont(8, "");
+	label = new DebugText(8, "");
 	label->position = Vector(-2, 9);
 	addChild(label, PM_POINTER);
 

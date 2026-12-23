@@ -1014,7 +1014,7 @@ void DSQ::init()
 	debugLog("done");
 
 	debugLog("Creating console");
-	console = new DebugFont;
+	console = new DebugText;
 	{
 		console->followCamera = 1;
 		console->alpha = 0;
@@ -1027,7 +1027,7 @@ void DSQ::init()
 	if (isDeveloperKeys())
 	{
 
-		cmDebug = new DebugFont();
+		cmDebug = new DebugText();
 		{
 			cmDebug->followCamera = 1;
 			cmDebug->alpha = 0;
@@ -1245,7 +1245,7 @@ void DSQ::init()
 
 	debugLog("9");
 
-	fpsText = new DebugFont;
+	fpsText = new DebugText;
 	{
 		fpsText->color = Vector(1,1,1);
 		fpsText->setFontSize(6);
@@ -2289,7 +2289,7 @@ void DSQ::screenMessage(const std::string &msg, const Vector& pos)
 {
 	debugLog(msg);
 
-	DebugFont *b = new DebugFont();
+	DebugText *b = new DebugText();
 	b->position = pos;
 	b->setFontSize(10);
 	b->setText(msg);

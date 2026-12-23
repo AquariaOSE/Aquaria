@@ -23,11 +23,30 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 #include "BaseText.h"
 #include "Event.h"
+#include "VertexBuffer.h"
 
-class DebugFont : public BaseText
+// Line font, upper case only. Glyphs are 1x1 units, plus spacing.
+class DebugFont
 {
 public:
-	DebugFont(int initFontSize=0, const std::string &initText="");
+	DebugFont();
+	void create();
+	void destroy();
+	void renderString(const std::string& s) const;
+
+private:
+	struct Glyph
+	{
+		unsigned short first, count; // vertices
+	};
+	Glyph glyphs[256];
+	DynamicGPUBuffer vbo;
+};
+
+class DebugText : public BaseText
+{
+public:
+	DebugText(int initFontSize=0, const std::string &initText="");
 	void setText(const std::string &text) OVERRIDE;
 	void setWidth(float width) OVERRIDE;
 	void setFontSize(float sz) OVERRIDE;
@@ -54,7 +73,7 @@ class DebugButton : public RenderObject
 {
 public:
 	DebugButton(int buttonID=-1, DebugButtonReceiver *receiver=0, int bgWidth=0, int fsize=0);
-	DebugFont *label;
+	DebugText *label;
 	EventPtr event;
 	int buttonID;
 	float activeAlpha;

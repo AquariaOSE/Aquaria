@@ -10959,7 +10959,7 @@ luaFunc(hair_setNodeWidthMult)
 /// createDebugText(string text, int size, float x = 0, float y = 0) -> Text
 luaFunc(createDebugText)
 {
-	DebugFont *txt = new DebugFont(lua_tointeger(L, 2), getString(L, 1));
+	DebugText *txt = new DebugText(lua_tointeger(L, 2), getString(L, 1));
 	txt->position = Vector(lua_tonumber(L, 3), lua_tonumber(L, 4));
 	game->addRenderObject(txt, LR_DEBUG_TEXT);
 	luaReturnPtr(txt);

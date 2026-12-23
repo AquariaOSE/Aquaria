@@ -5,7 +5,7 @@
 #include "StateManager.h"
 #include <deque>
 
-class DebugFont;
+class DebugText;
 class BitmapText;
 class SplineGrid;
 class DebugButton;
@@ -102,7 +102,7 @@ public:
 	int editingBonePage;
 	int editingBoneIdx;  // editingBoneSprite->bones[editingBoneIdx] == editingBone
 	EditMode editMode;
-	DebugFont *text, *text2, *toptext, *btmtext;
+	DebugText *text, *text2, *toptext, *btmtext;
 
 	void goToTitle();
 
@@ -147,7 +147,7 @@ public:
 	void incrTimelineGrid();
 	void decrTimelineGrid();
 	void updateTimelineGrid();
-	DebugFont *gridsize, *unitsize;
+	DebugText *gridsize, *unitsize;
 
 	void onKeyframeChanged();
 

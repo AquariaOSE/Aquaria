@@ -50,7 +50,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 //#define AQUARIA_SAVE_MAPVIS_RAW
 
 class Game;
-class DebugFont;
+class DebugText;
 class Avatar;
 class Path;
 class AquariaSaveSlot;
@@ -289,8 +289,8 @@ public:
 
 	std::string returnToScene;
 
-	DebugFont *fpsText, *cmDebug;
-	DebugFont *console;
+	DebugText *fpsText, *cmDebug;
+	DebugText *console;
 	BitmapText *versionLabel;
 
 	void setVersionLabelText();

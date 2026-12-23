@@ -218,7 +218,7 @@ protected:
 
 	Quad *placer;
 	MultiTileHelper *multi;
-	DebugFont *text;
+	DebugText *text;
 	bool on;
 	bool inCreateAquarian;
 	InterpolatedVector oldGlobalScale;

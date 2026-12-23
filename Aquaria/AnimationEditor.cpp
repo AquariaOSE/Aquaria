@@ -151,7 +151,7 @@ class TimelineRender : public Quad
 {
 public:
 	const int page;
-	DebugFont label;
+	DebugText label;
 
 	TimelineRender(int page)
 		: page(page), label(6), vbo(GPUBUF_VERTEXBUF | GPUBUF_DYNAMIC)
@@ -707,7 +707,7 @@ void AnimationEditor::applyState()
 	a4->event.set(MakeFunctionEvent(AnimationEditor, deleteKey));
 	addRenderObject(a4, LR_MENU);
 
-	unitsize = new DebugFont(10, "Unitsize");
+	unitsize = new DebugText(10, "Unitsize");
 	unitsize->position = Vector(650, 400+yoffs);
 	addRenderObject(unitsize, LR_MENU);
 
@@ -723,7 +723,7 @@ void AnimationEditor::applyState()
 	unitup->event.set(MakeFunctionEvent(AnimationEditor, incrTimelineUnit));
 	addRenderObject(unitup, LR_MENU);
 
-	gridsize = new DebugFont(10, "Gridsize");
+	gridsize = new DebugText(10, "Gridsize");
 	gridsize->position = Vector(650, 450+yoffs);
 	addRenderObject(gridsize, LR_MENU);
 
@@ -784,22 +784,22 @@ void AnimationEditor::applyState()
 	rect->setWidthHeight(400,400);
 	addRenderObject(rect, LR_MENU);
 
-	text = new DebugFont();
+	text = new DebugText();
 	text->position = Vector(200,90+yoffs);
 	text->setFontSize(6);
 	addRenderObject(text, LR_HUD);
 
-	text2 = new DebugFont();
+	text2 = new DebugText();
 	text2->position = Vector(200,505+yoffs);
 	text2->setFontSize(6);
 	addRenderObject(text2, LR_HUD);
 
-	toptext = new DebugFont();
+	toptext = new DebugText();
 	toptext->position = Vector(200,90-20+yoffs);
 	toptext->setFontSize(6);
 	addRenderObject(toptext, LR_HUD);
 
-	btmtext = new DebugFont();
+	btmtext = new DebugText();
 	btmtext->position = Vector(200,515+yoffs);
 	btmtext->setFontSize(6);
 	addRenderObject(btmtext, LR_HUD);

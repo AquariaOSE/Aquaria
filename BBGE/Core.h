@@ -32,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "VertexBuffer.h"
 #include "DarkLayer.h"
 #include "RenderGrid.h"
+#include "DebugFont.h"
 #include "GameKeys.h"
 
 class ParticleEffect;
@@ -291,7 +292,6 @@ public:
 
 	Vector screenCenter;
 
-	void print(int x, int y, const char *str, float sz=1);
 
 	RenderObjectLayer *getRenderObjectLayer(int i);
 	std::vector <int> renderObjectLayerOrder;
@@ -437,6 +437,7 @@ public:
 
 	inline const RenderGrid *getDefaultQuadGrid() const { return &defaultQuadGrid; }
 	inline const DynamicGPUBuffer *getDefaultQuadBorderBuf() const { return &defautQuadBorder; }
+	inline const DebugFont& getDebugFont() const { return debugFont; }
 
 protected:
 
@@ -523,6 +524,7 @@ protected:
 
 	RenderGrid defaultQuadGrid;
 	DynamicGPUBuffer defautQuadBorder;
+	DebugFont debugFont;
 
 public:
 	RenderGrid blitQuad;

@@ -311,7 +311,7 @@ class SEQuad : public Quad
 public:
 	int entType;
 	Quad *glow;
-	DebugFont *label;
+	DebugText *label;
 	float doubleClickTimer;
 	std::string entName;
 	bool mbld;
@@ -327,7 +327,7 @@ public:
 		scale = Vector(0.5, 0.5);
 		scale.interpolateTo(Vector(1,1), 0.5, 0, 0, 1);
 
-		label = new DebugFont();
+		label = new DebugText();
 		label->setFontSize(5);
 		label->position = Vector(-32,12);
 		label->setText(name);
@@ -413,7 +413,7 @@ static int execID = 0;
 static bool inMainMenu = false;
 
 static std::vector<SEQuad*> qs;
-static DebugFont *se_label=0;
+static DebugText *se_label=0;
 
 
 
@@ -670,7 +670,7 @@ void SceneEditor::init()
 	selectedEntityType = 0;
 	zoom = Vector(0.2f,0.2f);
 	bgLayer = 5;
-	text = new DebugFont();
+	text = new DebugText();
 	text->setFontSize(6);
 
 	text->followCamera = 1;
@@ -2041,7 +2041,7 @@ void createEntityPage()
 		}
 	}
 
-	se_label = new DebugFont();
+	se_label = new DebugText();
 	se_label->setFontSize(10);
 	se_label->setText(group.name);
 	se_label->position = Vector(20,90);
