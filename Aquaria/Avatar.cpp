@@ -1119,7 +1119,7 @@ void Avatar::onDamage(DamageData &d)
 
 						if (healthWillBe < 2 && healthWillBe >= 1 && !game->hasPlayedLow)
 						{
-							gamedata.emote.playSfx(EMOTE_NAIJALOW);
+							dsq->emote.playSfx(EMOTE_NAIJALOW);
 							game->hasPlayedLow = 1;
 						}
 
@@ -5528,9 +5528,9 @@ void Avatar::onUpdate(float dt)
 					if (chance(80))
 					{
 						if (chance(60))
-							gamedata.emote.playSfx(EMOTE_NAIJALAUGH);
+							dsq->emote.playSfx(EMOTE_NAIJALAUGH);
 						else
-							gamedata.emote.playSfx(EMOTE_NAIJAEVILLAUGH);
+							dsq->emote.playSfx(EMOTE_NAIJAEVILLAUGH);
 					}
 				}
 				else
@@ -5541,7 +5541,7 @@ void Avatar::onUpdate(float dt)
 						dsq->shakeCamera(5, 4);
 					tripper->color.interpolateTo(Vector(1, 0.2f, 0.2f), 3);
 					if (chance(75))
-						gamedata.emote.playSfx(EMOTE_NAIJAUGH);
+						dsq->emote.playSfx(EMOTE_NAIJAUGH);
 				}
 
 				tripCount = 0;

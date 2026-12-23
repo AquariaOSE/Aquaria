@@ -291,6 +291,7 @@ public:
 	bool doScreenTrans;
 	bool noSceneTransitionFadeout;
 	bool fullTilesetReload;
+	bool reloadGameData; // on next scene change
 
 	WaterSurfaceRender *waterSurfaceRender;
 

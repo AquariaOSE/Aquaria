@@ -22,14 +22,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Game.h"
 #include "ttvfs_stdio.h"
 
-Emote::Emote()
-{
-	// blah
-	emoteTimer = 0;
-	lastVariation = -1;
-}
-
-void Emote::load(const std::string &file)
+void EmoteData::load(const std::string &file)
 {
 	emotes.clear();
 	InStream in(file.c_str());
@@ -38,15 +31,20 @@ void Emote::load(const std::string &file)
 	while (std::getline(in, line))
 	{
 		std::istringstream is(line);
-		EmoteData e;
+		EmoteEntry e;
 		is >> e.index >> e.name >> e.variations;
 		emotes.push_back(e);
 	}
-	emoteTimer = 0;
 }
 
-void Emote::playSfx(size_t index)
+EmoteState::EmoteState()
+	: emoteTimer(0), lastVariation(-1)
 {
+}
+
+void EmoteState::playSfx(size_t index)
+{
+	const std::vector<EmoteEntry>& emotes = gamedata.getEmoteData().emotes;
 	if (index >= emotes.size())	return;
 	if (emoteTimer > 0)							return;
 
@@ -77,7 +75,7 @@ void Emote::playSfx(size_t index)
 	emoteTimer = 0.5;
 }
 
-void Emote::update(float dt)
+void EmoteState::update(float dt)
 {
 	if (!game->isPaused())
 	{

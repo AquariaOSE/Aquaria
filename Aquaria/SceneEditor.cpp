@@ -74,10 +74,10 @@ void SelectedEntity::setIndex(int idx)
 	{
 		nameBased = false;
 		typeListIndex = idx;
-		index = gamedata.entityTypeList[idx].idx;
-		prevGfx = gamedata.entityTypeList[idx].prevGfx;
-		prevScale = gamedata.entityTypeList[idx].prevScale;
-		name = gamedata.entityTypeList[idx].name;
+		index = gamedata.getEntityTypeList()[idx].idx;
+		prevGfx = gamedata.getEntityTypeList()[idx].prevGfx;
+		prevScale = gamedata.getEntityTypeList()[idx].prevScale;
+		name = gamedata.getEntityTypeList()[idx].name;
 	}
 }
 
@@ -1935,10 +1935,7 @@ void SceneEditor::loadScene()
 		// HACK: reload stuff when (re-) loading a map this way
 		particleManager->loadParticleBank(dsq->particleBank1, dsq->particleBank2);
 		Shot::loadShotBank(dsq->shotBank1, dsq->shotBank2);
-		gamedata.loadEntityTypeList();
-		gamedata.loadTileEffects();
-		gamedata.loadSongBank();
-		gamedata.loadStringBank();
+		game->reloadGameData = true;
 	}
 }
 
@@ -1995,7 +1992,7 @@ void createEntityPage()
 	se_grad->alpha.interpolateTo(0.8f, 0.2f);
 	game->addRenderObject(se_grad, LR_HUD);
 
-	const EntityGroup &group = gamedata.entityGroups[game->sceneEditor.entityPageNum];
+	const EntityGroup &group = gamedata.getEntityGroups()[game->sceneEditor.entityPageNum];
 
 	for (size_t i = 0; i < group.entities.size(); i++)
 	{
@@ -2009,9 +2006,9 @@ void createEntityPage()
 		if (ec)
 		{
 			size_t j=0;
-			for (j = 0; j < gamedata.entityTypeList.size(); j++)
+			for (j = 0; j < gamedata.getEntityTypeList().size(); j++)
 			{
-				if (ec->idx == gamedata.entityTypeList[j].idx)
+				if (ec->idx == gamedata.getEntityTypeList()[j].idx)
 					break;
 			}
 			type = j;
@@ -2055,7 +2052,7 @@ void createEntityPage()
 void nextEntityPage()
 {
 	game->sceneEditor.entityPageNum++;
-	if (game->sceneEditor.entityPageNum >= gamedata.entityGroups.size())
+	if (game->sceneEditor.entityPageNum >= gamedata.getEntityGroups().size())
 		game->sceneEditor.entityPageNum = 0;
 
 	createEntityPage();
@@ -2065,8 +2062,8 @@ void nextEntityPage()
 void prevEntityPage()
 {
 	game->sceneEditor.entityPageNum--;
-	if (game->sceneEditor.entityPageNum >= gamedata.entityGroups.size())
-		game->sceneEditor.entityPageNum = gamedata.entityGroups.size()-1;
+	if (game->sceneEditor.entityPageNum >= gamedata.getEntityGroups().size())
+		game->sceneEditor.entityPageNum = gamedata.getEntityGroups().size()-1;
 
 	createEntityPage();
 }

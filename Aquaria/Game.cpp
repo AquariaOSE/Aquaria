@@ -223,14 +223,13 @@ Game::Game() : StateObject()
 	for (int i = 0; i < PATH_MAX; i++)
 		firstPathOfType[i] = 0;
 
-	gamedata.loadEntityTypeList();
-
 	worldPaused = false;
 
 	cookingScript = 0;
 	doScreenTrans = false;
 	noSceneTransitionFadeout = false;
 	fullTilesetReload = false;
+	reloadGameData = false;
 	highestLoadedEntityID = 0;
 	waterSurfaceRender = NULL;
 }
@@ -846,9 +845,9 @@ Entity* Game::createEntityOnMap(const EntitySaveData& sav)
 	// newer entities and all those added by mods have idx==-1 and use the name directly
 	if(type.empty())
 	{
-		for (size_t i = 0; i < gamedata.entityTypeList.size(); i++)
+		for (size_t i = 0; i < gamedata.getEntityTypeList().size(); i++)
 		{
-			const EntityClass& ec = gamedata.entityTypeList[i];
+			const EntityClass& ec = gamedata.getEntityTypeList()[i];
 			if (ec.idx == sav.idx)
 			{
 				type = ec.name;
@@ -2374,6 +2373,13 @@ void Game::applyState()
 			dsq->continuity.reset();
 		}
 		versionlabel = true;
+	}
+
+	// The objects of the old scene are gone, so nothing points into the old data
+	if (reloadGameData)
+	{
+		reloadGameData = false;
+		dsq->continuity.reloadGameData();
 	}
 
 	dsq->collectScriptGarbage();
@@ -4121,7 +4127,7 @@ void Game::update(float dt)
 
 	sceneEditor.update(dt);
 
-	gamedata.emote.update(dt);
+	dsq->emote.update(dt);
 
 	if (!isPaused())
 	{

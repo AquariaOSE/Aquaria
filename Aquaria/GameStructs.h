@@ -11,9 +11,9 @@ class Path;
 const int MAX_INGREDIENT_AMOUNT = 8;
 
 
-struct EmoteData
+struct EmoteEntry
 {
-	EmoteData()
+	EmoteEntry()
 	{
 		index = -1; variations = 0;
 	}
@@ -134,19 +134,23 @@ struct Song
 	int script;
 };
 
-class Emote
+struct EmoteData
+{
+	void load(const std::string &file);
+
+	std::vector<EmoteEntry> emotes;
+};
+
+class EmoteState
 {
 public:
-	Emote();
-	void load(const std::string &file);
+	EmoteState();
 	void playSfx(size_t index);
 	void update(float dt);
 
+private:
 	float emoteTimer;
 	int lastVariation;
-
-	typedef std::vector<EmoteData> Emotes;
-	Emotes emotes;
 };
 
 struct IngredientEffect

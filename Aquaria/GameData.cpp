@@ -9,6 +9,11 @@ using namespace tinyxml2;
 
 GameData gamedata;
 
+GameData::GameData()
+	: v(gameplayVars)
+{
+}
+
 GameData::~GameData()
 {
 	clearIngredientData();
@@ -16,7 +21,7 @@ GameData::~GameData()
 
 void GameData::load()
 {
-	v.load();
+	loadGameplayVariables();
 	loadStringBank();
 	loadTreasureData();
 	loadIngredientData();
@@ -26,6 +31,12 @@ void GameData::load()
 	loadTileEffects();
 	loadEmoteData();
 	loadSpeedTypes();
+	loadEntityTypeList();
+}
+
+void GameData::loadGameplayVariables()
+{
+	gameplayVars.load();
 }
 
 void GameplayVariables::load()
@@ -580,7 +591,7 @@ void GameData::loadPetData()
 
 void GameData::loadEmoteData()
 {
-	emote.load(getDataFileName("naijaemote.txt", LOAD_CHECKMOD));
+	emoteData.load(getDataFileName("naijaemote.txt", LOAD_CHECKMOD));
 }
 
 void GameData::loadSpeedTypes()

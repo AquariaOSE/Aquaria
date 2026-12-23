@@ -46,20 +46,15 @@ public:
 class GameData
 {
 public:
+	typedef std::vector<Recipe> Recipes;
+	typedef std::vector<EntityClass> EntityTypeList;
+
+	GameData();
 	~GameData();
 
-	void load(); // everything that is reloaded on Continuity::reset()
-
-	void loadTreasureData();
-	void loadIngredientData();
-	void loadSongBank();
-	void loadEatBank();
-	void loadPetData();
-	void loadEmoteData();
-	void loadSpeedTypes();
-	void loadEntityTypeList();
-	void loadTileEffects();
-	void loadStringBank();
+	// Invalidates all pointers to the previous data and clears all tiles.
+	// Call Continuity::reset() afterwards, or use Continuity::reloadGameData() instead to keep the progress.
+	void load();
 
 	const IngredientData *getIngredientDataByName(const std::string &name) const;
 	const IngredientData *getIngredientDataById(int id) const;
@@ -72,7 +67,10 @@ public:
 	std::string getIEString(const IngredientData& data, size_t i) const;
 	std::string getAllIEString(const IngredientData& data) const;
 
+	const Recipes& getRecipes() const { return recipes; }
+
 	const Song *getSongByIndex(int idx) const;
+	size_t getSongBankSize() const { return songBank.size(); }
 	int getSongTypeBySlot(size_t slot) const;
 	int getSongSlotByType(int type) const;
 	std::string getSongNameBySlot(int slot) const;
@@ -82,12 +80,37 @@ public:
 	const EatData *getEatData(const std::string &name) const;
 	TreasureDataEntry getTreasureData(int idx) const;
 	const PetData *getPetData(size_t idx) const;
+	size_t getPetDataSize() const { return petData.size(); }
 	float getSpeedType(size_t speedType) const;
 
 	const EntityClass *getEntityClassForEntityType(const std::string &type) const;
 	int getIdxForEntityType(const std::string& type) const;
+	const EntityTypeList& getEntityTypeList() const { return entityTypeList; }
+	const EntityGroups& getEntityGroups() const { return entityGroups; }
 
-	GameplayVariables v;
+	const EmoteData& getEmoteData() const { return emoteData; }
+
+	const GameplayVariables& v;
+
+private:
+	void loadGameplayVariables();
+	void loadTreasureData();
+	void loadIngredientData();
+	void loadSongBank();
+	void loadEatBank();
+	void loadPetData();
+	void loadEmoteData();
+	void loadSpeedTypes();
+	void loadEntityTypeList();
+	void loadTileEffects();
+	void loadStringBank();
+	void loadIngredientData(const std::string &file);
+	void loadIngredientDisplayNames(const std::string& file);
+	void loadIntoSongBank(const std::string &file);
+	void clearIngredientData();
+
+	GameplayVariables gameplayVars; // public as v
+	EmoteData emoteData;
 
 	typedef std::map<int, Song> SongMap;
 	SongMap songBank;
@@ -97,24 +120,14 @@ public:
 	std::map<int, std::string> songSlotNames;
 	std::map<int, std::string> songSlotVox;
 
-	typedef std::vector<Recipe> Recipes;
 	Recipes recipes;
-
 	std::vector<PetData> petData;
 
 	typedef std::map<int, TreasureDataEntry> TreasureData;
 	TreasureData treasureData;
 
-	typedef std::vector<EntityClass> EntityTypeList;
 	EntityTypeList entityTypeList;
 	EntityGroups entityGroups;
-	Emote emote;
-
-private:
-	void loadIngredientData(const std::string &file);
-	void loadIngredientDisplayNames(const std::string& file);
-	void loadIntoSongBank(const std::string &file);
-	void clearIngredientData();
 
 	std::vector<EatData> eats;
 	std::vector<float> speedTypes;

@@ -170,6 +170,7 @@ public:
 
 	bool useFrameBuffer;
 	Continuity continuity;
+	EmoteState emote;
 
 	void playVisualEffect(int vfx, Vector position, Entity *target=0);
 	void playNoEffect();

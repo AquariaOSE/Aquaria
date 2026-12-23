@@ -347,6 +347,22 @@ void WorldMap::load()
 		_load(dsq->mod.getPath() + "worldmap.txt");
 }
 
+void WorldMap::reload()
+{
+	WorldMapTiles old;
+	old.swap(worldMapTiles);
+	load();
+
+	for (size_t i = 0; i < old.size(); i++)
+	{
+		if (WorldMapTile *t = getWorldMapTile(old[i].name))
+		{
+			t->revealed = old[i].revealed;
+			t->visited = old[i].visited;
+		}
+	}
+}
+
 void WorldMap::_load(const std::string &file)
 {
 	worldMapTiles.clear();

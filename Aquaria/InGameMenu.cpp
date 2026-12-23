@@ -2331,7 +2331,7 @@ void InGameMenu::create()
 
 	Panel *petsPage = pages[MENUPAGE_PETS];
 
-	petSlots.resize(gamedata.petData.size());
+	petSlots.resize(gamedata.getPetDataSize());
 	for (size_t i = 0; i < petSlots.size(); i++)
 	{
 		const PetData *p = gamedata.getPetData(i);
@@ -2594,12 +2594,12 @@ const Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
 	const Recipe *tr = 0;
 	MarkedIngredients marked;
 	size_t q = 0, q2 = 0;
-	for (size_t rc = 0; rc < gamedata.recipes.size(); rc++)
+	for (size_t rc = 0; rc < gamedata.getRecipes().size(); rc++)
 	{
 		marked.clear();
 
 		tr = 0;
-		r = &gamedata.recipes[rc];
+		r = &gamedata.getRecipes()[rc];
 		tr = r;
 		q = 0;
 

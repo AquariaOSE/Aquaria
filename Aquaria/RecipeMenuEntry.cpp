@@ -319,9 +319,9 @@ void RecipeMenu::slide(RenderObject *r, bool in, float t)
 size_t RecipeMenu::getNumKnown()
 {
 	size_t num = 0;
-	for (size_t i = 0; i < gamedata.recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.getRecipes().size(); i++)
 	{
-		if (dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
+		if (dsq->continuity.isRecipeKnown(gamedata.getRecipes()[i]))
 		{
 			num++;
 		}
@@ -331,7 +331,7 @@ size_t RecipeMenu::getNumKnown()
 
 size_t RecipeMenu::getNumPages()
 {
-	size_t numKnown = gamedata.recipes.size();
+	size_t numKnown = gamedata.getRecipes().size();
 	size_t numPages = (numKnown/pageSize);
 
 
@@ -448,15 +448,15 @@ void RecipeMenu::createPage(size_t p)
 	size_t num = 0;
 	size_t startNum = p*pageSize;
 	size_t checkNum = 0;
-	for (size_t i = gamedata.recipes.size(); i --> 0; )
+	for (size_t i = gamedata.getRecipes().size(); i --> 0; )
 	{
-		if (dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
+		if (dsq->continuity.isRecipeKnown(gamedata.getRecipes()[i]))
 		{
 			if (checkNum >= startNum)
 			{
 				if (num < pageSize)
 				{
-					RecipeMenuEntry *r = new RecipeMenuEntry(&gamedata.recipes[i]);
+					RecipeMenuEntry *r = new RecipeMenuEntry(&gamedata.getRecipes()[i]);
 					recipeMenuEntries.push_back(r);
 
 					r->position = Vector(500-5, 65 + num * 70);

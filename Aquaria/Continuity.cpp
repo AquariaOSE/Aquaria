@@ -744,7 +744,7 @@ void Continuity::castSong(int num)
 		case SONG_LI:
 			if (!dsq->continuity.hasLi() && dsq->continuity.getFlag(FLAG_LI) > 100)
 			{
-				gamedata.emote.playSfx(EMOTE_NAIJASADSIGH);
+				dsq->emote.playSfx(EMOTE_NAIJASADSIGH);
 			}
 			// HACK: when you first get li, the li pointer won't be set
 			if (game->li && game->avatar->isUnderWater() && dsq->continuity.hasLi())
@@ -906,7 +906,7 @@ int Continuity::checkSongAssisted(const Song &s)
 	shortenSong(song, 64);
 
 	std::vector<SongCheck> songChecks;
-	for (size_t c = 0; c < gamedata.songBank.size(); c++)
+	for (size_t c = 0; c < gamedata.getSongBankSize(); c++)
 	{
 		int i = gamedata.getSongTypeBySlot(c);
 		if (knowsSong[i])
@@ -995,7 +995,7 @@ int Continuity::checkSong(const Song &song)
 {
 	// way too long song
 	if (song.notes.size() > 64) return SONG_NONE;
-	for (size_t c = 0; c < gamedata.songBank.size(); c++)
+	for (size_t c = 0; c < gamedata.getSongBankSize(); c++)
 	{
 		int i = gamedata.getSongTypeBySlot(c);
 		if (knowsSong[i])
@@ -1706,9 +1706,9 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 	startData->SetAttribute("ingr", ingrOs.str().c_str());
 
 	std::ostringstream recOs;
-	for (size_t i = 0; i < gamedata.recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.getRecipes().size(); i++)
 	{
-		recOs << isRecipeKnown(gamedata.recipes[i]) << " ";
+		recOs << isRecipeKnown(gamedata.getRecipes()[i]) << " ";
 	}
 	startData->SetAttribute("rec", recOs.str().c_str());
 
@@ -2254,12 +2254,12 @@ bool Continuity::loadFile(int slot)
 		{
 			std::istringstream is(startData->Attribute("rec"));
 
-			for (size_t i = 0; i < gamedata.recipes.size(); i++)
+			for (size_t i = 0; i < gamedata.getRecipes().size(); i++)
 			{
 				bool known = false;
 				is >> known;
 				if (known)
-					knownRecipes.insert(gamedata.recipes[i].index);
+					knownRecipes.insert(gamedata.getRecipes()[i].index);
 			}
 		}
 
@@ -2666,6 +2666,49 @@ void Continuity::clearIngredientProgress()
 	ingredientAmounts.clear();
 	ingredientAmounts.resize(gamedata.getIngredientDataSize());
 	knownRecipes.clear();
+	ingredients.clear();
+}
+
+void Continuity::reloadGameData()
+{
+	// ids and pointers are only valid until the reload, names stay
+	std::vector<std::pair<std::string, IngredientAmount> > oldIngredients;
+	for (size_t i = 0; i < ingredients.size(); i++)
+		oldIngredients.push_back(std::make_pair(ingredients[i]->name, getIngredientAmount(*ingredients[i])));
+
+	const GameData::Recipes oldRecipes = gamedata.getRecipes();
+	const SortedVector<int> oldKnownRecipes = knownRecipes;
+
+	gamedata.load();
+	clearIngredientProgress();
+
+	for (size_t i = 0; i < oldIngredients.size(); i++)
+	{
+		if (const IngredientData *data = gamedata.getIngredientDataByName(oldIngredients[i].first))
+		{
+			ingredients.push_back(data);
+			getIngredientAmount(*data) = oldIngredients[i].second;
+		}
+	}
+
+	// Different recipes can have the same result; those are matched in order
+	const GameData::Recipes& recipes = gamedata.getRecipes();
+	std::vector<char> matched(recipes.size(), false);
+	for (size_t i = 0; i < oldRecipes.size(); i++)
+	{
+		for (size_t j = 0; j < recipes.size(); j++)
+		{
+			if (!matched[j] && nocasecmp(recipes[j].result, oldRecipes[i].result)==0)
+			{
+				matched[j] = true;
+				if (oldKnownRecipes.contains(oldRecipes[i].index))
+					knownRecipes.insert(recipes[j].index);
+				break;
+			}
+		}
+	}
+
+	worldMap.reload();
 }
 
 void Continuity::learnRecipe(const Recipe *r, bool effects)
@@ -2683,11 +2726,11 @@ void Continuity::learnRecipe(const Recipe *r, bool effects)
 
 void Continuity::learnRecipe(const std::string &result, bool effects)
 {
-	for (size_t i = 0; i < gamedata.recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.getRecipes().size(); i++)
 	{
-		if (nocasecmp(gamedata.recipes[i].result, result)==0)
+		if (nocasecmp(gamedata.getRecipes()[i].result, result)==0)
 		{
-			learnRecipe(&gamedata.recipes[i], effects);
+			learnRecipe(&gamedata.getRecipes()[i], effects);
 			return;
 		}
 	}

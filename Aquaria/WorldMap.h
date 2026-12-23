@@ -43,6 +43,7 @@ struct WorldMap
 {
 	WorldMap();
 	void load();
+	void reload(); // keeps revealed and visited areas
 	void save();
 	WorldMapTile *getWorldMapTile(const std::string &name);
 	WorldMapTile *getWorldMapTileByIndex(int index);

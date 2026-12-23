@@ -188,7 +188,7 @@ public:
 
 	WorldMap worldMap;
 
-	void clearIngredientProgress(); // call when ingredients and recipes are reloaded
+	void reloadGameData(); // keeps held ingredients, known recipes and world map progress
 	bool isRecipeKnown(const Recipe& r) const { return knownRecipes.contains(r.index); }
 	void learnRecipe(const Recipe *r, bool effects=true);
 	void learnRecipe(const std::string &result, bool effects=true);
@@ -221,6 +221,8 @@ protected:
 	typedef std::map<std::string,std::string> StringFlags;
 	StringFlags stringFlags;
 private:
+	void clearIngredientProgress();
+
 	IngredientDatas ingredients; // held ingredients
 	std::vector<IngredientAmount> ingredientAmounts; // IngredientData::index
 	SortedVector<int> knownRecipes; // Recipe::index

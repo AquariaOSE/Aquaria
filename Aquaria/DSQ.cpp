@@ -436,23 +436,18 @@ void DSQ::debugMenu()
 				int i = 0;
 				if (c == '1')
 				{
-					gamedata.v.load();
-
 					particleManager->loadParticleBank(particleBank1, particleBank2);
 
 					// important: kill all shots before reloading the shot bank
 					// still might crash here
 					Shot::killAllShots();
 					Shot::loadShotBank(shotBank1, shotBank2);
-					gamedata.loadEatBank();
 
-					gamedata.loadEntityTypeList();
 					if (afterEffectManager)
 					{
 						afterEffectManager->loadShaders();
 					}
 					user.load();
-					gamedata.loadIngredientData();
 				}
 				else if (c == '2')
 				{
@@ -777,8 +772,6 @@ void DSQ::init()
 	errorLog("AQUARIA_DEBUG_SHOW_PATHS:\n" + getPathInfoStr());
 #endif
 
-	gamedata.load();
-
 	// steam callbacks are inited here
 	continuity.init();
 
@@ -906,6 +899,9 @@ void DSQ::init()
 	user.apply();
 
 	applyPatches();
+
+	// needs the locale from user settings, and patches can replace data files
+	gamedata.load();
 
 	precacher.setBaseDir(this->getBaseTexturePath());
 	precacher.precacheTex("loading/*.png");
@@ -1684,9 +1680,9 @@ void DSQ::_debugLog(const std::string &s)
 
 int DSQ::getEntityTypeIndexByName(std::string s)
 {
-	for (size_t i = 0; i < gamedata.entityTypeList.size(); i++)
+	for (size_t i = 0; i < gamedata.getEntityTypeList().size(); i++)
 	{
-		const EntityClass *t = &gamedata.entityTypeList[i];
+		const EntityClass *t = &gamedata.getEntityTypeList()[i];
 		if (t->name == s)
 			return t->idx;
 	}
@@ -2364,6 +2360,7 @@ void DSQ::nag(NagType type)
 void DSQ::doModSelect()
 {
 	modIsSelected = false;
+	const std::vector<std::string> oldPatches = activePatches;
 
 	loadMods();
 
@@ -2384,6 +2381,12 @@ void DSQ::doModSelect()
 #else
 		startSelectedMod();
 #endif
+	}
+	else if (activePatches != oldPatches)
+	{
+		// patches can replace data files
+		game->reloadGameData = true;
+		game->transitionToScene(game->sceneName);
 	}
 
 	inModSelector = false;

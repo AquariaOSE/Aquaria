@@ -104,7 +104,10 @@ bool Mod::loadSavedGame(const std::string& path)
 {
 	load(path);
 	if(loadCompatScript())
+	{
+		gamedata.load();
 		return true;
+	}
 
 	debugLog("MOD: loadSavedGame/compatScript failed");
 	setActive(false);
@@ -223,8 +226,8 @@ void Mod::applyStart()
 	core->leaveState();
 	core->clearGarbage();
 	recache();
-	dsq->continuity.reset();
 	gamedata.load();
+	dsq->continuity.reset();
 	dsq->scriptInterface.reset();
 
 	if(!tryStart())
@@ -295,8 +298,8 @@ void Mod::setActive(bool a)
 			particleManager->loadParticleBank(dsq->particleBank1, dsq->particleBank2);
 
 			recache();
+			gamedata.load();
 		}
-		gamedata.loadEntityTypeList();
 	}
 }
 

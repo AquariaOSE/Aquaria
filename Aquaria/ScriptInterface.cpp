@@ -7834,7 +7834,7 @@ luaFunc(createShockEffect)
 luaFunc(emote)
 {
 	int emote = lua_tointeger(L, 1);
-	gamedata.emote.playSfx(emote);
+	dsq->emote.playSfx(emote);
 	luaReturnNil();
 }
 
