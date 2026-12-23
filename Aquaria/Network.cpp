@@ -5,7 +5,6 @@
 
 #include "MT.h"
 #include <map>
-#include <set>
 #include <cassert>
 #include <SDL.h>
 

@@ -159,7 +159,7 @@ void ModDL::GetModlist(const std::string& url, bool allowChaining, bool first)
 		bool dummy_useSSL;
 		minihttp::SplitURI(url, dummy_protocol, host, dummy_file, dummy_port, dummy_useSSL);
 		stringToLower(host);
-		if(knownServers.find(host) != knownServers.end())
+		if(knownServers.contains(host))
 		{
 			debugLog("GetModlist: Already seen host: " + host + " - ignoring");
 			return;

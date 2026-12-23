@@ -3,7 +3,7 @@
 #ifdef BBGE_BUILD_VFS
 
 #include <string>
-#include <set>
+#include "DataStructures.h"
 #include "Network.h"
 
 #define DEFAULT_MASTER_SERVER "fg.wzff.de/aqmods/"
@@ -34,7 +34,7 @@ public:
 	bool hasUrlFileCached(const std::string& url);
 
 
-	std::set<std::string> knownServers;
+	SortedVector<std::string> knownServers;
 	std::string tempDir;
 };
 

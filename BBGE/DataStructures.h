@@ -139,6 +139,11 @@ public:
             _v.insert(it, x);
     }
 
+    inline size_t size() const
+    {
+        return _v.size();
+    }
+
     void clear()
     {
         _v.clear();
