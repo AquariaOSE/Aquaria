@@ -11,7 +11,7 @@ class IngredientData;
 class RecipeMenuEntry : public RenderObject
 {
 public:
-	RecipeMenuEntry(Recipe *recipe);
+	RecipeMenuEntry(const Recipe *recipe);
 protected:
 	void onUpdate(float dt) OVERRIDE;
 	Quad *result, *ing[3];
@@ -19,7 +19,7 @@ protected:
 	BitmapText *description;
 	const IngredientData *data;
 
-	Recipe *recipe;
+	const Recipe *recipe;
 
 	int selected;
 };

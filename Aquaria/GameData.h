@@ -72,20 +72,20 @@ public:
 	std::string getIEString(const IngredientData& data, size_t i) const;
 	std::string getAllIEString(const IngredientData& data) const;
 
-	Song *getSongByIndex(int idx);
+	const Song *getSongByIndex(int idx) const;
 	int getSongTypeBySlot(size_t slot) const;
 	int getSongSlotByType(int type) const;
 	std::string getSongNameBySlot(int slot) const;
 	std::string getDescriptionForSongSlot(int songSlot) const;
 	std::string getVoxForSongSlot(int songSlot) const;
 
-	EatData *getEatData(const std::string &name);
+	const EatData *getEatData(const std::string &name) const;
 	TreasureDataEntry getTreasureData(int idx) const;
-	PetData *getPetData(size_t idx);
-	float getSpeedType(size_t speedType);
+	const PetData *getPetData(size_t idx) const;
+	float getSpeedType(size_t speedType) const;
 
-	EntityClass *getEntityClassForEntityType(const std::string &type);
-	int getIdxForEntityType(const std::string& type);
+	const EntityClass *getEntityClassForEntityType(const std::string &type) const;
+	int getIdxForEntityType(const std::string& type) const;
 
 	GameplayVariables v;
 
@@ -131,7 +131,7 @@ private:
 		LOAD_FATAL = 4
 	};
 
-	std::string getDataFileName(const char *fn, unsigned loadflags, const char *modprefix = NULL);
+	std::string getDataFileName(const char *fn, unsigned loadflags, const char *modprefix = NULL) const;
 
 };
 

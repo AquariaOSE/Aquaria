@@ -438,7 +438,7 @@ bool Continuity::applyIngredientEffects(const IngredientData& data)
 		break;
 		case IET_EAT:
 		{
-			EatData *getter = gamedata.getEatData(fx.string);
+			const EatData *getter = gamedata.getEatData(fx.string);
 			if (getter)
 			{
 				EatData setter = *getter;
@@ -654,7 +654,7 @@ void Continuity::castSong(int num)
 	if (!dsq->continuity.hasSong((SongType)num)) return;
 	Entity *selected = game->avatar;
 
-	Song *song = gamedata.getSongByIndex(num);
+	const Song *song = gamedata.getSongByIndex(num);
 	if (!song)
 	{
 		std::ostringstream os;
@@ -889,12 +889,12 @@ void Continuity::shortenSong(Song &song, size_t size)
 
 struct SongCheck
 {
-	SongCheck(int idx, Song *s)
+	SongCheck(int idx, const Song *s)
 	{ rank = 0; pass = false; this->song = s; songIdx = idx; }
 	int songIdx;
 	int rank;
 	bool pass;
-	Song *song;
+	const Song *song;
 };
 
 const int songTolerance = 4;
@@ -911,7 +911,7 @@ int Continuity::checkSongAssisted(const Song &s)
 		int i = gamedata.getSongTypeBySlot(c);
 		if (knowsSong[i])
 		{
-			Song *s = gamedata.getSongByIndex(i);
+			const Song *s = gamedata.getSongByIndex(i);
 			if (s)
 				songChecks.push_back(SongCheck(i, s));
 		}
@@ -993,15 +993,14 @@ loop:
 
 int Continuity::checkSong(const Song &song)
 {
-	bool knowAllSongs = false;
 	// way too long song
 	if (song.notes.size() > 64) return SONG_NONE;
 	for (size_t c = 0; c < gamedata.songBank.size(); c++)
 	{
 		int i = gamedata.getSongTypeBySlot(c);
-		if ((knowAllSongs || knowsSong[i]))
+		if (knowsSong[i])
 		{
-			Song *s = gamedata.getSongByIndex(i);
+			const Song *s = gamedata.getSongByIndex(i);
 			if (!s || s->notes.empty()) continue;
 			size_t j = 0;
 
@@ -2669,7 +2668,7 @@ void Continuity::clearIngredientProgress()
 	knownRecipes.clear();
 }
 
-void Continuity::learnRecipe(Recipe *r, bool effects)
+void Continuity::learnRecipe(const Recipe *r, bool effects)
 {
 	bool k = isRecipeKnown(*r);
 	knownRecipes.insert(r->index);

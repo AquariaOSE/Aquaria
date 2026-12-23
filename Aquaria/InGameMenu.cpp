@@ -175,7 +175,7 @@ protected:
 
 PetSlot::PetSlot(int pet, float scaleFactor) : AquariaGuiQuad(), scaleFactor(scaleFactor)
 {
-	PetData *p = gamedata.getPetData(pet);
+	const PetData *p = gamedata.getPetData(pet);
 	if (p)
 	{
 		std::string fn = "collectibles/egg-" + p->namePart;
@@ -209,7 +209,7 @@ void PetSlot::onUpdate(float dt)
 
 		if (wasSlot)
 		{
-			PetData *p = gamedata.getPetData(petidx);
+			const PetData *p = gamedata.getPetData(petidx);
 			if (p)
 			{
 				std::string fn = "collectibles/egg-" + p->namePart;
@@ -1181,7 +1181,7 @@ void InGameMenu::updatePreviewRecipe()
 		previewRecipe->alpha.interpolateTo(0, t);
 	}
 	else{
-		Recipe *r = findRecipe(cookList);
+		const Recipe *r = findRecipe(cookList);
 		std::string tex;
 
 		if (r && dsq->continuity.isRecipeKnown(*r))
@@ -2334,7 +2334,7 @@ void InGameMenu::create()
 	petSlots.resize(gamedata.petData.size());
 	for (size_t i = 0; i < petSlots.size(); i++)
 	{
-		PetData *p = gamedata.getPetData(i);
+		const PetData *p = gamedata.getPetData(i);
 		if (p)
 		{
 			petSlots[i] = new PetSlot(i, MENUBG_SCALE);
@@ -2585,13 +2585,13 @@ static bool ingName(const IngredientDatas &list, MarkedIngredients &marked, cons
 }
 
 
-Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
+const Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
 {
 	if (list.size() < 2) return 0;
 
 	// there will be a number of types and a number of names
-	Recipe *r = 0;
-	Recipe *tr = 0;
+	const Recipe *r = 0;
+	const Recipe *tr = 0;
 	MarkedIngredients marked;
 	size_t q = 0, q2 = 0;
 	for (size_t rc = 0; rc < gamedata.recipes.size(); rc++)
@@ -2620,7 +2620,7 @@ Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
 
 		for (size_t c = 0; c < r->types.size(); c++)
 		{
-			RecipeType *t = &r->types[c];
+			const RecipeType *t = &r->types[c];
 			if (ingType(list, marked, t->type, t->amount))
 				q++;
 			else
@@ -2643,7 +2643,7 @@ Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
 			q2 = 0;
 			for (size_t c = 0; c < r->names.size(); c++)
 			{
-				RecipeName *n = &r->names[c];
+				const RecipeName *n = &r->names[c];
 				if (ingName(list, marked, n->name, n->amount))
 					q2++;
 				else
@@ -2726,7 +2726,7 @@ void InGameMenu::onCook()
 	isCooking = true;
 
 	const IngredientData *data=0;
-	Recipe *r = findRecipe(cookList);
+	const Recipe *r = findRecipe(cookList);
 
 	if (r)
 		data = gamedata.getIngredientDataByName(r->result);

@@ -190,7 +190,7 @@ public:
 
 	void clearIngredientProgress(); // call when ingredients and recipes are reloaded
 	bool isRecipeKnown(const Recipe& r) const { return knownRecipes.contains(r.index); }
-	void learnRecipe(Recipe *r, bool effects=true);
+	void learnRecipe(const Recipe *r, bool effects=true);
 	void learnRecipe(const std::string &result, bool effects=true);
 
 	float poisonBitTime, poisonBitTimeAvatar;

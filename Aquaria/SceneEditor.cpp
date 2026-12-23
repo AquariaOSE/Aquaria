@@ -1995,12 +1995,12 @@ void createEntityPage()
 	se_grad->alpha.interpolateTo(0.8f, 0.2f);
 	game->addRenderObject(se_grad, LR_HUD);
 
-	EntityGroup &group = gamedata.entityGroups[game->sceneEditor.entityPageNum];
+	const EntityGroup &group = gamedata.entityGroups[game->sceneEditor.entityPageNum];
 
 	for (size_t i = 0; i < group.entities.size(); i++)
 	{
 		EntityGroupEntity ent = group.entities[i];
-		EntityClass *ec = gamedata.getEntityClassForEntityType(ent.name);
+		const EntityClass *ec = gamedata.getEntityClassForEntityType(ent.name);
 		if (!ec && !dsq->mod.isActive())
 		{
 			errorLog("Entity Page List Error: Typo in Entities.txt?");

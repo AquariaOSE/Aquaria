@@ -346,7 +346,7 @@ public:
 	bool activation;
 	void overrideZoom(float z, float t=1);
 
-	void learnedRecipe(Recipe *r, bool effects=true);
+	void learnedRecipe(const Recipe *r, bool effects=true);
 
 
 	bool firstSchoolFish;

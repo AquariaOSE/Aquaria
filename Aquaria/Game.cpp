@@ -2118,7 +2118,7 @@ Entity* Game::setActivePet(int flag)
 
 		int petv = flag - FLAG_PET_NAMESTART;
 
-		PetData *p = gamedata.getPetData(petv);
+		const PetData *p = gamedata.getPetData(petv);
 		if (p)
 		{
 			std::string name = "Pet_" + p->namePart;
@@ -3114,7 +3114,7 @@ void Game::setControlHint(const std::string &h, bool left, bool right, bool midd
 	if (songType > 0)
 	{
 		//Song *song = gamedata.getSongByIndex(num);
-		Song *song = gamedata.getSongByIndex(songType);
+		const Song *song = gamedata.getSongByIndex(songType);
 		controlHintNotes.clear();
 
 		Vector p = controlHint_mouseLeft->position + Vector(-100,0);
@@ -4611,7 +4611,7 @@ bool Game::collideCircleWithGrid(const Vector& position, float r)
 	return false;
 }
 
-void Game::learnedRecipe(Recipe *r, bool effects)
+void Game::learnedRecipe(const Recipe *r, bool effects)
 {
 	// Don't show notifications while loading a save
 	if(applyingState || dsq->getTopStateObject() != this)

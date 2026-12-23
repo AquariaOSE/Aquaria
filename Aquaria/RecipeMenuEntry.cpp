@@ -42,7 +42,7 @@ namespace RecipeMenuNamespace
 
 using namespace RecipeMenuNamespace;
 
-RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe)
+RecipeMenuEntry::RecipeMenuEntry(const Recipe *recipe) : RenderObject(), recipe(recipe)
 {
 	selected = 0;
 

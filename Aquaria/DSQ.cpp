@@ -1686,7 +1686,7 @@ int DSQ::getEntityTypeIndexByName(std::string s)
 {
 	for (size_t i = 0; i < gamedata.entityTypeList.size(); i++)
 	{
-		EntityClass *t = &gamedata.entityTypeList[i];
+		const EntityClass *t = &gamedata.entityTypeList[i];
 		if (t->name == s)
 			return t->idx;
 	}

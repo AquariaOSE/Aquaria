@@ -118,7 +118,7 @@ private:
 
 	void refreshTreasureSlots();
 
-	Recipe *findRecipe(const IngredientDatas &list);
+	const Recipe *findRecipe(const IngredientDatas &list);
 	void onCook();
 	void onRecipes();
 	void updateCookList();

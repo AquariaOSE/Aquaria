@@ -102,7 +102,7 @@ void GameData::clearIngredientData()
 }
 
 // data/ for base game, mod root for mods
-std::string GameData::getDataFileName(const char* fn, unsigned loadflags, const char *modprefix)
+std::string GameData::getDataFileName(const char* fn, unsigned loadflags, const char *modprefix) const
 {
 	if(!dsq->mod.isActive())
 		loadflags &= ~LOAD_CHECKMOD;
@@ -785,9 +785,9 @@ std::string GameData::getIngredientTexture(const std::string& name) const
 	return i ? i->getTexture() : "";
 }
 
-Song *GameData::getSongByIndex(int idx)
+const Song *GameData::getSongByIndex(int idx) const
 {
-	SongMap::iterator it = songBank.find(idx);
+	SongMap::const_iterator it = songBank.find(idx);
 	return it != songBank.end() ? &it->second : 0;
 }
 
@@ -821,7 +821,7 @@ std::string GameData::getVoxForSongSlot(int songSlot) const
 	return it != songSlotVox.end() ? it->second : "";
 }
 
-EatData *GameData::getEatData(const std::string &name)
+const EatData *GameData::getEatData(const std::string &name) const
 {
 	for (size_t i = 0; i < eats.size(); i++)
 	{
@@ -837,7 +837,7 @@ TreasureDataEntry GameData::getTreasureData(int idx) const
 	return it != treasureData.end() ? it->second : TreasureDataEntry();
 }
 
-PetData *GameData::getPetData(size_t idx)
+const PetData *GameData::getPetData(size_t idx) const
 {
 	if (idx >= petData.size())
 	{
@@ -851,7 +851,7 @@ PetData *GameData::getPetData(size_t idx)
 	return &petData[idx];
 }
 
-float GameData::getSpeedType(size_t speedType)
+float GameData::getSpeedType(size_t speedType) const
 {
 	if (speedType >= speedTypes.size())
 	{
@@ -863,7 +863,7 @@ float GameData::getSpeedType(size_t speedType)
 	return speedTypes[speedType];
 }
 
-EntityClass *GameData::getEntityClassForEntityType(const std::string &type)
+const EntityClass *GameData::getEntityClassForEntityType(const std::string &type) const
 {
 	for (size_t i = 0; i < entityTypeList.size(); i++)
 	{
@@ -873,7 +873,7 @@ EntityClass *GameData::getEntityClassForEntityType(const std::string &type)
 	return 0;
 }
 
-int GameData::getIdxForEntityType(const std::string& type)
+int GameData::getIdxForEntityType(const std::string& type) const
 {
 	for (size_t i = 0; i < entityTypeList.size(); i++)
 	{

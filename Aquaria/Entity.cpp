@@ -1410,7 +1410,7 @@ void Entity::setEatType(EatType et, const std::string &file)
 	eatType = et;
 	if (eatType == EAT_FILE)
 	{
-		EatData *e = gamedata.getEatData(file);
+		const EatData *e = gamedata.getEatData(file);
 		if (e)
 			eatData = *e;
 	}
