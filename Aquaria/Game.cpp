@@ -144,10 +144,10 @@ Ingredient *Game::spawnIngredient(const std::string &ing, const Vector &pos, int
 		if (nocasecmp(ing, "poultice")==0)
 			use = "LeafPoultice";
 
-		IngredientData *d = dsq->continuity.getIngredientDataByName(use);
+		const IngredientData *d = gamedata.getIngredientDataByName(use);
 		if (d)
 		{
-			i = new Ingredient(pos, d);
+			i = new Ingredient(pos, d->id);
 			ingredients.push_back(i);
 			if (out)
 			{
@@ -175,12 +175,15 @@ Ingredient *Game::spawnIngredient(const std::string &ing, const Vector &pos, int
 	return i;
 }
 
-void Game::spawnIngredientFromEntity(Entity *ent, IngredientData *data)
+Ingredient *Game::spawnIngredientFromEntity(Entity *ent, int ingId)
 {
-	Ingredient *i = new Ingredient(ent->position, data);
+	if(ingId < 0)
+		return NULL;
+	Ingredient *i = new Ingredient(ent->position, ingId);
 	ingredients.push_back(i);
 	establishEntity(i, findUnusedEntityID(true), ent->position);
 	//addRenderObject(i, LR_ENTITIES);
+	return i;
 }
 
 Game::Game() : StateObject()
@@ -220,7 +223,7 @@ Game::Game() : StateObject()
 	for (int i = 0; i < PATH_MAX; i++)
 		firstPathOfType[i] = 0;
 
-	loadEntityTypeList();
+	gamedata.loadEntityTypeList();
 
 	worldPaused = false;
 
@@ -238,9 +241,9 @@ Game::~Game()
 	game = 0;
 }
 
-void Game::pickupIngredientEffects(IngredientData *data)
+void Game::pickupIngredientEffects(const IngredientData& data)
 {
-	Quad *q = new Quad("ingredients/" + data->gfx, Vector(800-20 + core->getVirtualOffX(), (570-2*(100*miniMapRender->scale.y))+ingOffY));
+	Quad *q = new Quad(data.getTexture(), Vector(800-20 + core->getVirtualOffX(), (570-2*(100*miniMapRender->scale.y))+ingOffY));
 	q->scale = Vector(0.8f, 0.8f);
 	q->followCamera = 1;
 	q->alpha.ensureData();
@@ -742,88 +745,6 @@ void Game::bindIngredients()
 	}
 }
 
-void Game::loadEntityTypeList()
-// and group list!
-{
-	entityTypeList.clear();
-	InStream in("scripts/entities/entities.txt");
-	std::string line;
-	if(!in)
-	{
-		exit_error(stringbank.get(2008).c_str());
-	}
-	while (std::getline(in, line))
-	{
-		std::string name, prevGfx;
-		int idx;
-		float scale;
-		std::istringstream is(line);
-		is >> idx >> name >> prevGfx >> scale;
-		entityTypeList.push_back(EntityClass(name, 1, idx, prevGfx, scale));
-	}
-	in.close();
-
-	entityGroups.clear();
-
-	std::string fn = "scripts/entities/entitygroups.txt";
-	if (dsq->mod.isActive())
-	{
-		fn = dsq->mod.getPath() + "entitygroups.txt";
-	}
-
-	InStream in2(fn.c_str());
-
-	size_t curGroup=0;
-	while (std::getline(in2, line))
-	{
-		if (line.find("GROUP:")!=std::string::npos)
-		{
-			line = line.substr(6, line.size());
-			//debugLog("****** NEWGROUP: " + line);
-			EntityGroup newGroup;
-			newGroup.name = line;
-			//entityGroups[line] = newGroup;
-			//
-			entityGroups.push_back(newGroup);
-			curGroup = entityGroups.size()-1;
-		}
-		else if (!line.empty())
-		{
-			EntityGroupEntity ent;
-			std::istringstream is(line);
-			std::string addLine, graphic;
-			is >> ent.name >> ent.gfx;
-			stringToLower(ent.name);
-			//debugLog("**adding: " + addLine);
-			entityGroups[curGroup].entities.push_back(ent);
-		}
-	}
-	in2.close();
-
-	game->sceneEditor.entityPageNum = 0;
-	//game->sceneEditor.page = entityGroups.begin();
-}
-
-EntityClass *Game::getEntityClassForEntityType(const std::string &type)
-{
-	for (size_t i = 0; i < entityTypeList.size(); i++)
-	{
-		if (nocasecmp(entityTypeList[i].name, type)==0)
-			return &entityTypeList[i];
-	}
-	return 0;
-}
-
-int Game::getIdxForEntityType(std::string type)
-{
-	for (size_t i = 0; i < entityTypeList.size(); i++)
-	{
-		if (nocasecmp(entityTypeList[i].name, type)==0)
-			return entityTypeList[i].idx;
-	}
-	return -1;
-}
-
 // ensure a limit of entity types in the current level
 // older entities with be culled if state is set to 0
 // otherwise, the older entities will have the state set
@@ -925,9 +846,9 @@ Entity* Game::createEntityOnMap(const EntitySaveData& sav)
 	// newer entities and all those added by mods have idx==-1 and use the name directly
 	if(type.empty())
 	{
-		for (size_t i = 0; i < entityTypeList.size(); i++)
+		for (size_t i = 0; i < gamedata.entityTypeList.size(); i++)
 		{
-			const EntityClass& ec = entityTypeList[i];
+			const EntityClass& ec = gamedata.entityTypeList[i];
 			if (ec.idx == sav.idx)
 			{
 				type = ec.name;
@@ -957,7 +878,7 @@ Entity* Game::createEntityOnMap(const EntitySaveData& sav)
 
 	EntitySaveData copy = sav;
 	copy.name = type;
-	copy.idx = getIdxForEntityType(type);
+	copy.idx = gamedata.getIdxForEntityType(type);
 	entitySaveData.push_back(copy);
 
 	establishEntity(e, sav.id, pos);
@@ -2197,7 +2118,7 @@ Entity* Game::setActivePet(int flag)
 
 		int petv = flag - FLAG_PET_NAMESTART;
 
-		PetData *p = dsq->continuity.getPetData(petv);
+		PetData *p = gamedata.getPetData(petv);
 		if (p)
 		{
 			std::string name = "Pet_" + p->namePart;
@@ -2863,8 +2784,8 @@ void Game::applyState()
 	avatar->setWasUnderWater();
 	if (!avatar->isUnderWater())
 	{
-		avatar->setMaxSpeed(dsq->v.maxOutOfWaterSpeed);
-		avatar->currentMaxSpeed = dsq->v.maxOutOfWaterSpeed;
+		avatar->setMaxSpeed(gamedata.v.maxOutOfWaterSpeed);
+		avatar->currentMaxSpeed = gamedata.v.maxOutOfWaterSpeed;
 	}
 
 	if (avatar->position.isZero() || avatar->position == Vector(1,1))
@@ -3192,14 +3113,14 @@ void Game::setControlHint(const std::string &h, bool left, bool right, bool midd
 
 	if (songType > 0)
 	{
-		//Song *song = getSongByIndex(num);
-		Song *song = dsq->continuity.getSongByIndex(songType);
+		//Song *song = gamedata.getSongByIndex(num);
+		Song *song = gamedata.getSongByIndex(songType);
 		controlHintNotes.clear();
 
 		Vector p = controlHint_mouseLeft->position + Vector(-100,0);
 
 		char sbuf[32];
-		sprintf(sbuf, "song/songslot-%d", dsq->continuity.getSongSlotByType(songType));
+		sprintf(sbuf, "song/songslot-%d", gamedata.getSongSlotByType(songType));
 		Quad *q = new Quad(sbuf, p);
 		q->followCamera = 1;
 		q->scale = Vector(0.7f, 0.7f);
@@ -3209,7 +3130,7 @@ void Game::setControlHint(const std::string &h, bool left, bool right, bool midd
 
 		p += Vector(100, 0);
 
-		for (size_t i = 0; i < song->notes.size(); i++)
+		for (size_t i = 0; song && i < song->notes.size(); i++)
 		{
 			int note = song->notes[i];
 
@@ -4200,7 +4121,7 @@ void Game::update(float dt)
 
 	sceneEditor.update(dt);
 
-	dsq->emote.update(dt);
+	gamedata.emote.update(dt);
 
 	if (!isPaused())
 	{
@@ -4333,7 +4254,7 @@ void Game::update(float dt)
 			if (cameraLerpDelay==0)
 			{
 				//cameraLerpDelay = 0.15;
-				cameraLerpDelay = vars->defaultCameraLerpDelay;
+				cameraLerpDelay = gamedata.v.defaultCameraLerpDelay;
 			}
 			cameraInterp.stop();
 			cameraInterp.interpolateTo(dest, cameraLerpDelay);
@@ -4698,12 +4619,12 @@ void Game::learnedRecipe(Recipe *r, bool effects)
 
 	std::ostringstream os;
 	os << stringbank.get(23) << " "  << r->resultDisplayName << " " << stringbank.get(24);
-	IngredientData *data = dsq->continuity.getIngredientDataByName(r->result);
+	const IngredientData *data = gamedata.getIngredientDataByName(r->result);
 	if (data)
 	{
 		if (effects)
 		{
-			setControlHint(os.str(), 0, 0, 0, 3, "ingredients/" + data->gfx);
+			setControlHint(os.str(), 0, 0, 0, 3, data->getTexture());
 		}
 	}
 }

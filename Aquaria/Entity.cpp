@@ -55,7 +55,8 @@ void Entity::stopPull()
 
 void Entity::setIngredientData(const std::string &name)
 {
-	ingredientData = dsq->continuity.getIngredientDataByName(name);
+	const IngredientData *data = gamedata.getIngredientDataByName(name);
+	ingredientDataId = data ? data->id : -1;
 }
 
 void Entity::entityDied(Entity *e)
@@ -148,7 +149,7 @@ Entity::Entity()
 	ridingFlip = false;
 	ridingRotation = 0;
 	boneLockDelay = 0;
-	ingredientData = 0;
+	ingredientDataId = -1;
 	for (int i = 0; i < EV_MAX; i++)
 	{
 		vs[i] = 0;
@@ -198,7 +199,7 @@ Entity::Entity()
 	{
 		entityProperties[i] = false;
 	}
-	damageTime = vars->entityDamageTime;
+	damageTime = gamedata.v.entityDamageTime;
 	slowingToStopPathTimer = 0;
 	slowingToStopPath = 0;
 	swimPath = false;
@@ -380,7 +381,7 @@ void Entity::doFriction(float dt)
 		bool wasIn = vel.isLength2DIn(velStopLen);
 
 		Vector d = vel;
-		d.setLength2D(vars->frictionForce);
+		d.setLength2D(gamedata.v.frictionForce);
 		vel -= d * dt;
 
 		if (!wasIn && vel.isLength2DIn(velStopLen))
@@ -808,10 +809,7 @@ void Entity::doDeathEffects(float manaBallEnergy, bool die)
 	}
 	activationType = ACT_NONE;
 
-	if (ingredientData)
-	{
-		game->spawnIngredientFromEntity(this, ingredientData);
-	}
+	game->spawnIngredientFromEntity(this, ingredientDataId);
 }
 
 bool Entity::isNearObstruction(int sz, int type, TileVector *hitTile)
@@ -1412,7 +1410,7 @@ void Entity::setEatType(EatType et, const std::string &file)
 	eatType = et;
 	if (eatType == EAT_FILE)
 	{
-		EatData *e = dsq->continuity.getEatData(file);
+		EatData *e = gamedata.getEatData(file);
 		if (e)
 			eatData = *e;
 	}

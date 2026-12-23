@@ -224,6 +224,7 @@ void Mod::applyStart()
 	core->clearGarbage();
 	recache();
 	dsq->continuity.reset();
+	gamedata.load();
 	dsq->scriptInterface.reset();
 
 	if(!tryStart())
@@ -295,7 +296,7 @@ void Mod::setActive(bool a)
 
 			recache();
 		}
-		game->loadEntityTypeList();
+		gamedata.loadEntityTypeList();
 	}
 }
 

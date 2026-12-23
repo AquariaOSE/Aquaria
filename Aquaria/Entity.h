@@ -353,7 +353,7 @@ protected:
 	BoneLock boneLock;
 	virtual void onDieNormal() {}
 	virtual void onDieEaten() {}
-	IngredientData *ingredientData; // deprecated, probably no longer needed
+	int ingredientDataId; // deprecated, probably no longer needed. < 0 if none
 	int vs[EV_MAX];
 	void onEndOfLife() OVERRIDE;
 

@@ -32,6 +32,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "GameEnums.h"
 #include "Mod.h"
 #include "GameStructs.h"
+#include "GameData.h"
 #include "Continuity.h"
 #include "SubtitlePlayer.h"
 #include "StringBank.h"
@@ -56,8 +57,6 @@ class AquariaSaveSlot;
 class AquariaMenuItem;
 
 const float FRAME_TIME = 0.04f;
-
-const int MAX_INGREDIENT_AMOUNT = 8;
 
 const float MENUSELECTDELAY		= 0.2f;
 
@@ -94,35 +93,12 @@ struct SFXLoops
 	void *trip;
 };
 
-class GameplayVariables
-{
-public:
-	int maxSlowSwimSpeed, maxSwimSpeed, maxBurstSpeed, maxDodgeSpeed, maxWallJumpSpeed, maxWallJumpBurstSpeed;
-	int maxDreamWorldSpeed;
-	int autoSaveTime, autoSaveFiles;
-	int afterEffectsXDivs, afterEffectsYDivs;
-	int frictionForce, maxSpringSpeed;
-	int grabSpringPlantVelCap;
-	float springTime;
-	float zoomStop, zoomMove, zoomNaija;
-	float jumpVelocityMod;
-	float dodgeTime;
-	float initialId, initialEgo, initialSuperEgo;
-	int unusedFPSSmoothing;
-	float defaultCameraLerpDelay;
-	int maxOutOfWaterSpeed;
-	float entityDamageTime, pushTime, avatarDamageTime;
-	void load();
-};
-
 enum SaveSlotMode
 {
 	SSM_NONE = -1,
 	SSM_SAVE = 0,
 	SSM_LOAD = 1
 };
-
-extern GameplayVariables *vars;
 
 #include "UserSettings.h"
 
@@ -194,8 +170,6 @@ public:
 
 	bool useFrameBuffer;
 	Continuity continuity;
-	GameplayVariables v;
-	Emote emote;
 
 	void playVisualEffect(int vfx, Vector position, Entity *target=0);
 	void playNoEffect();
@@ -227,7 +201,6 @@ public:
 	void collectScriptGarbage();
 
 	ParticleEffect *spawnParticleEffect(const std::string &name, Vector position, float rot=0, float t=0, int layer=LR_PARTICLES, float follow=0);
-	void spawnAllIngredients(const Vector &position);
 
 	int getEntityTypeIndexByName(std::string s);
 	void screenMessage(const std::string &msg, const Vector& pos = Vector(16,300));
@@ -252,7 +225,6 @@ public:
 	bool isDeveloperKeys() const;
 	bool canOpenEditor() const;
 
-	void loadTileEffects();
 	bool loadTileset(std::string pack, const unsigned char *usedIdx, size_t usedIdxLen);
 	TileMgr tilemgr;
 
@@ -324,7 +296,6 @@ public:
 
 	Mod mod;
 
-	void loadStringBank();
 	void loadMods();
 	void applyPatches();
 	void refreshResourcesForPatch(const std::string& name);

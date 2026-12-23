@@ -4197,7 +4197,7 @@ luaFunc(entity_moveToNode)
 	float time = 0;
 	if (e && p)
 	{
-		float speed = dsq->continuity.getSpeedType(lua_tointeger(L, 3));
+		float speed = gamedata.getSpeedType(lua_tointeger(L, 3));
 		bool dieOnPathEnd = getBool(L, 4);
 		time = e->moveToPos(p->nodes[0].position, speed, dieOnPathEnd, false);
 	}
@@ -4213,7 +4213,7 @@ luaFunc(entity_swimToNode)
 	float time = 0;
 	if (e && p)
 	{
-		float speed = dsq->continuity.getSpeedType(lua_tointeger(L, 3));
+		float speed = gamedata.getSpeedType(lua_tointeger(L, 3));
 		bool dieOnPathEnd = getBool(L, 4);
 		time = e->moveToPos(p->nodes[0].position, speed, dieOnPathEnd, true);
 	}
@@ -4227,7 +4227,7 @@ luaFunc(entity_swimToPosition)
 	float time = 0;
 	if (e)
 	{
-		float speed = dsq->continuity.getSpeedType(lua_tointeger(L, 4));
+		float speed = gamedata.getSpeedType(lua_tointeger(L, 4));
 		bool dieOnPathEnd = getBool(L, 5);
 		time = e->moveToPos(Vector(lua_tonumber(L, 2), lua_tonumber(L, 3)), speed, dieOnPathEnd, true);
 	}
@@ -4612,7 +4612,7 @@ luaFunc(entity_followPath)
 	{
 		int speedType = lua_tointeger(L, 3);
 		bool reverse = getBool(L, 4);
-		float speed = dsq->continuity.getSpeedType(speedType);
+		float speed = gamedata.getSpeedType(speedType);
 		time = e->followPath(p, speed, reverse);
 	}
 	luaReturnNum(time);
@@ -4655,7 +4655,11 @@ luaFunc(getNearestIngredient)
 /// spawnAllIngredients(float x, float y)
 luaFunc(spawnAllIngredients)
 {
-	dsq->spawnAllIngredients(Vector(lua_tonumber(L, 1), lua_tonumber(L, 2)));
+	const Vector pos = getVector2(L, 1);
+	const size_t n = gamedata.getIngredientDataSize();
+	for (size_t i = 0; i < n; i++)
+		game->spawnIngredient(gamedata.getIngredientDataById((int)i)->name, pos, 4, 0);
+
 	luaReturnNil();
 }
 
@@ -7830,7 +7834,7 @@ luaFunc(createShockEffect)
 luaFunc(emote)
 {
 	int emote = lua_tointeger(L, 1);
-	dsq->emote.playSfx(emote);
+	gamedata.emote.playSfx(emote);
 	luaReturnNil();
 }
 
@@ -8973,7 +8977,7 @@ luaFunc(ing_hasIET)
 luaFunc(ing_getIngredientName)
 {
 	Ingredient *i = getIng(L, 1);
-	IngredientData *data = i ? i->getIngredientData() : 0;
+	const IngredientData *data = i ? i->getIngredientData() : 0;
 	luaReturnStr(data ? data->name.c_str() : "");
 }
 
@@ -10686,35 +10690,35 @@ luaFunc(getMaxCameraValues)
 /// inv_isFull(string name) -> bool!
 luaFunc(inv_isFull)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
 	bool full = false;
 	if(data)
-		full = dsq->continuity.isIngredientFull(data);
+		full = dsq->continuity.isIngredientFull(*data);
 	luaReturnBool(full);
 }
 
 /// inv_getMaxAmount(string name) -> int!
 luaFunc(inv_getMaxAmount)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
 	luaReturnInt(data ? data->maxAmount : 0);
 }
 
 /// inv_getAmount(string name) -> int!
 luaFunc(inv_getAmount)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
-	luaReturnInt(data ? data->amount : 0);
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
+	luaReturnInt(data ? dsq->continuity.getIngredientAmount(*data).amount : 0);
 }
 
 /// inv_add(string name, int amount)
 /// Does nothing for amount <= 0
 luaFunc(inv_add)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
 	int amount = lua_tointeger(L, 2);
 	if(data && amount > 0)
-		dsq->continuity.pickupIngredient(data, amount, false, false);
+		dsq->continuity.pickupIngredient(*data, amount, false, false);
 	luaReturnNil();
 }
 
@@ -10722,17 +10726,17 @@ luaFunc(inv_add)
 /// getIngredientGfx(string name) -> string!
 luaFunc(inv_getGfx)
 {
-	luaReturnStr(dsq->continuity.getIngredientGfx(getString(L, 1)).c_str());
+	luaReturnStr(gamedata.getIngredientGfx(getString(L, 1)).c_str());
 }
 
 /// inv_remove(string name)
 /// Removes one item.
 luaFunc(inv_remove)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
-	if(data && data->amount > 0)
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
+	if(data && dsq->continuity.getIngredientAmount(*data).amount > 0)
 	{
-		data->amount--;
+		dsq->continuity.getIngredientAmount(*data).amount--;
 		dsq->continuity.removeEmptyIngredients();
 		if(game->isInGameMenu())
 			game->getInGameMenu()->refreshFoodSlots(true);
@@ -10743,23 +10747,23 @@ luaFunc(inv_remove)
 /// inv_getType(string name) -> IngredientType!
 luaFunc(inv_getType)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
 	luaReturnInt(data ? data->type : IT_NONE);
 }
 
 /// inv_getDisplayName(string name) -> string!
 luaFunc(inv_getDisplayName)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
-	luaReturnStr(data ? data->displayName.c_str() : "");
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
+	luaReturnStr(data ? gamedata.getIngredientDisplayName(data->name).c_str() : "");
 }
 
 /// inv_pickupEffect(string name)
 luaFunc(inv_pickupEffect)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByName(getString(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataByName(getString(L, 1));
 	if(data)
-		game->pickupIngredientEffects(data);
+		game->pickupIngredientEffects(*data);
 	luaReturnNil();
 }
 
@@ -10773,7 +10777,7 @@ luaFunc(inv_getNumItems)
 /// idx is 0-based; "" if out of range.
 luaFunc(inv_getItemName)
 {
-	IngredientData *data = dsq->continuity.getIngredientHeldByIndex(lua_tointeger(L, 1));
+	const IngredientData *data = dsq->continuity.getIngredientHeldByIndex(lua_tointeger(L, 1));
 	luaReturnStr(data ? data->name.c_str() : "");
 }
 
@@ -10781,14 +10785,14 @@ luaFunc(inv_getItemName)
 /// getIngredientDataSize() -> int!
 luaFunc(getIngredientDataSize)
 {
-	luaReturnInt(dsq->continuity.getIngredientDataSize());
+	luaReturnInt(gamedata.getIngredientDataSize());
 }
 
 /// getIngredientDataName(int idx) -> string!
 /// idx is 0-based; "" if out of range.
 luaFunc(getIngredientDataName)
 {
-	IngredientData *data = dsq->continuity.getIngredientDataByIndex(lua_tointeger(L, 1));
+	const IngredientData *data = gamedata.getIngredientDataById(lua_tointeger(L, 1));
 	luaReturnStr(data ? data->name.c_str() : "");
 }
 

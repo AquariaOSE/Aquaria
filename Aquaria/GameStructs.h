@@ -8,6 +8,9 @@
 
 class Path;
 
+const int MAX_INGREDIENT_AMOUNT = 8;
+
+
 struct EmoteData
 {
 	EmoteData()
@@ -118,11 +121,6 @@ public:
 	void addName(const std::string &name);
 	void addType(IngredientType type, const std::string &typeName);
 	void clear();
-	void learn();
-
-	bool isKnown() { return known; }
-protected:
-	bool known;
 };
 
 
@@ -163,17 +161,13 @@ class IngredientData
 {
 public:
 	IngredientData(const std::string &name, const std::string &gfx, IngredientType type);
-	int getIndex() const;
 	const std::string name, gfx;
-	std::string displayName;
 	const IngredientType type;
-	int amount;
+	int id; // index in GameData::ingredients (stable, old save data formats depend on this!)
 	int maxAmount;
-	int held;
-	int marked;
-	bool sorted;
 	bool rotKind;
-	bool hasIET(IngredientEffectType iet);
+	bool hasIET(IngredientEffectType iet) const;
+	std::string getTexture() const;
 
 	typedef std::vector<IngredientEffect> IngredientEffects;
 	IngredientEffects effects;
@@ -182,8 +176,14 @@ private:
 	IngredientData(const IngredientData&);
 	const IngredientData& operator=(const IngredientData&);
 };
-typedef std::vector<IngredientData*> IngredientDatas;
+typedef std::vector<const IngredientData*> IngredientDatas;
 
+struct IngredientAmount
+{
+	IngredientAmount() : amount(0), held(0) {}
+	int amount; // in inventory
+	int held; // in the cooking slots
+};
 
 struct UnderWaterResult
 {
@@ -199,5 +199,32 @@ public:
 	unsigned tx, ty, len;
 };
 
+class EntityClass
+{
+public:
+	EntityClass(std::string name, bool script=false, int idx=-1, std::string prevGfx="", float prevScale=1)
+		: name(name), prevScale(prevScale), prevGfx(prevGfx), script(script), idx(idx) {}
+	std::string name;
+	float prevScale;
+	std::string prevGfx;
+	bool script;
+	int idx;
+};
+
+struct EntityGroupEntity
+{
+	std::string name;
+	std::string gfx;
+};
+
+typedef std::vector<EntityGroupEntity> EntityGroupEntities;
+
+struct EntityGroup
+{
+	std::string name;
+	EntityGroupEntities entities;
+};
+
+typedef std::vector<EntityGroup> EntityGroups;
 
 #endif

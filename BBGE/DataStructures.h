@@ -122,4 +122,31 @@ private:
 };
 
 
+// Set of unique elements. T needs operator<
+template<typename T>
+class SortedVector
+{
+public:
+    bool contains(const T& x) const
+    {
+        return std::binary_search(_v.begin(), _v.end(), x);
+    }
+
+    void insert(const T& x)
+    {
+        const typename std::vector<T>::iterator it = std::lower_bound(_v.begin(), _v.end(), x);
+        if(it == _v.end() || x < *it)
+            _v.insert(it, x);
+    }
+
+    void clear()
+    {
+        _v.clear();
+    }
+
+private:
+    std::vector<T> _v;
+};
+
+
 #endif

@@ -4,7 +4,6 @@
 
 Recipe::Recipe()
 {
-	known = false;
 	index = -1;
 }
 
@@ -14,12 +13,6 @@ void Recipe::clear()
 	names.clear();
 	result = "";
 	resultDisplayName = "";
-	known = false;
-}
-
-void Recipe::learn()
-{
-	known = true;
 }
 
 void Recipe::addName(const std::string &name)
@@ -52,3 +45,28 @@ void Recipe::addType(IngredientType type, const std::string &typeName)
 		types.push_back(RecipeType(type, typeName));
 }
 
+IngredientData::IngredientData(const std::string &name, const std::string &gfx, IngredientType type)
+	: id((size_t)-1) // This is set once inserted into storage
+	, name(name)
+	, gfx(gfx)
+	, type(type)
+	, maxAmount(MAX_INGREDIENT_AMOUNT)
+	, rotKind(!(type == IT_OIL || type == IT_EGG))
+{
+}
+
+bool IngredientData::hasIET(IngredientEffectType iet) const
+{
+	const size_t n = effects.size();
+	for (size_t i = 0; i < n; ++i)
+	{
+		if (effects[i].type == iet)
+			return true;
+	}
+	return false;
+}
+
+std::string IngredientData::getTexture() const
+{
+	return "ingredients/" + gfx;
+}

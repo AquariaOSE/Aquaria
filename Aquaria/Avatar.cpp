@@ -293,7 +293,6 @@ SongIcon::SongIcon(size_t note, Avatar *owner) : Quad(), note(note), owner(owner
 	//setTexture("Cursor-Sing");
 	std::ostringstream os;
 	os << "Song/NoteSymbol" << note;
-	os.str();
 	setTexture(os.str());
 
 	scale = Vector(NOTE_SCALE, NOTE_SCALE);
@@ -1120,7 +1119,7 @@ void Avatar::onDamage(DamageData &d)
 
 						if (healthWillBe < 2 && healthWillBe >= 1 && !game->hasPlayedLow)
 						{
-							dsq->emote.playSfx(EMOTE_NAIJALOW);
+							gamedata.emote.playSfx(EMOTE_NAIJALOW);
 							game->hasPlayedLow = 1;
 						}
 
@@ -3126,15 +3125,6 @@ void Avatar::fallOffWall()
 
 void Avatar::lmbu(int source, InputDevice device)
 {
-	if (!isMouseInputEnabled()) return;
-
-	if (dsq->continuity.toggleMoveMode)
-		movingOn = !movingOn;
-
-	if (isSinging())
-	{
-		// switch menu
-	}
 }
 
 bool Avatar::isCharging()
@@ -3578,9 +3568,9 @@ Avatar::Avatar() : Entity(), ActionMapper()
 	leaches = 0;
 
 
-	debugLog("Avatar vars->");
+	debugLog("Avatar gamedata.v.");
 
-	damageTime = vars->avatarDamageTime;
+	damageTime = gamedata.v.avatarDamageTime;
 
 	canMove = true;
 	//scale = Vector(0.5, 0.5);
@@ -4071,7 +4061,7 @@ void Avatar::startWallBurst(bool useCursor)
 				}
 			}
 				//wallPushVec = (goDir*0.9f + wallNormal*0.1f);
-			wallPushVec.setLength2D(vars->maxWallJumpBurstSpeed);
+			wallPushVec.setLength2D(gamedata.v.maxWallJumpBurstSpeed);
 
 			position.stop();
 			pushingOffWallEffect = 0.5;
@@ -5333,7 +5323,7 @@ void Avatar::onUpdate(float dt)
 
 		if (dsq->continuity.form != FORM_FISH)
 		{
-			vel *= vars->jumpVelocityMod; // 1.25f;
+			vel *= gamedata.v.jumpVelocityMod; // 1.25f;
 			vel.capLength2D(2000);
 			currentMaxSpeed *= 2.0f;
 		}
@@ -5398,9 +5388,9 @@ void Avatar::onUpdate(float dt)
 		state.outOfWaterVel = vel;
 
 
-		if (currentMaxSpeed > dsq->v.maxOutOfWaterSpeed)
+		if (currentMaxSpeed > gamedata.v.maxOutOfWaterSpeed)
 		{
-			currentMaxSpeed = dsq->v.maxOutOfWaterSpeed;
+			currentMaxSpeed = gamedata.v.maxOutOfWaterSpeed;
 		}
 		if (currentMaxSpeed < 1200)
 		{
@@ -5538,9 +5528,9 @@ void Avatar::onUpdate(float dt)
 					if (chance(80))
 					{
 						if (chance(60))
-							dsq->emote.playSfx(EMOTE_NAIJALAUGH);
+							gamedata.emote.playSfx(EMOTE_NAIJALAUGH);
 						else
-							dsq->emote.playSfx(EMOTE_NAIJAEVILLAUGH);
+							gamedata.emote.playSfx(EMOTE_NAIJAEVILLAUGH);
 					}
 				}
 				else
@@ -5551,7 +5541,7 @@ void Avatar::onUpdate(float dt)
 						dsq->shakeCamera(5, 4);
 					tripper->color.interpolateTo(Vector(1, 0.2f, 0.2f), 3);
 					if (chance(75))
-						dsq->emote.playSfx(EMOTE_NAIJAUGH);
+						gamedata.emote.playSfx(EMOTE_NAIJAUGH);
 				}
 
 				tripCount = 0;
@@ -6067,23 +6057,23 @@ void Avatar::onUpdate(float dt)
 					vel += add;
 
 					if (pushingOffWallEffect > 0)
-						currentMaxSpeed = vars->maxWallJumpBurstSpeed;
+						currentMaxSpeed = gamedata.v.maxWallJumpBurstSpeed;
 					else
-						currentMaxSpeed = vars->maxBurstSpeed;
+						currentMaxSpeed = gamedata.v.maxBurstSpeed;
 
 				}
 				else
 				{
 					if (pushingOffWallEffect > 0)
-						currentMaxSpeed = vars->maxWallJumpSpeed;
+						currentMaxSpeed = gamedata.v.maxWallJumpSpeed;
 					else
 					{
 						if (isMovingSlow)
 						{
-							currentMaxSpeed = vars->maxSlowSwimSpeed;
+							currentMaxSpeed = gamedata.v.maxSlowSwimSpeed;
 						}
 						else
-							currentMaxSpeed = vars->maxSwimSpeed;
+							currentMaxSpeed = gamedata.v.maxSwimSpeed;
 					}
 				}
 
@@ -6270,7 +6260,7 @@ void Avatar::onUpdate(float dt)
 	if (!swimming && _isUnderWater)
 	{
 		if (!inCurrent)
-			currentMaxSpeed = vars->maxSwimSpeed;
+			currentMaxSpeed = gamedata.v.maxSwimSpeed;
 
 		if (!state.lockedToWall && !bursting)
 		{
@@ -6356,7 +6346,7 @@ void Avatar::onUpdate(float dt)
 	//if (core->getNestedMains()==1)
 	{
 		Vector zoomSurface(0.55f, 0.55f);
-		Vector zoomMove(vars->zoomMove, vars->zoomMove), zoomStop(vars->zoomStop, vars->zoomStop), zoomNaija(vars->zoomNaija, vars->zoomNaija);
+		Vector zoomMove(gamedata.v.zoomMove, gamedata.v.zoomMove), zoomStop(gamedata.v.zoomStop, gamedata.v.zoomStop), zoomNaija(gamedata.v.zoomNaija, gamedata.v.zoomNaija);
 		float cheatLen = getMoveVel().getSquaredLength2D();
 
 		if (cheatLen > sqr(250) && _isUnderWater && !state.lockedToWall)

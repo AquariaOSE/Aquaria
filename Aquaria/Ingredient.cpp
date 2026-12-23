@@ -23,51 +23,25 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "Game.h"
 #include "Avatar.h"
 
-IngredientData::IngredientData(const std::string &name, const std::string &gfx, IngredientType type)
-	: name(name)
-	, gfx(gfx)
-	, displayName(dsq->continuity.getIngredientDisplayName(name))
-	, type(type)
-	, amount(0)
-	, maxAmount(MAX_INGREDIENT_AMOUNT)
-	, held(0)
-	, marked(0)
-	, rotKind(!(type == IT_OIL || type == IT_EGG))
-{
-}
-
-int IngredientData::getIndex() const
-{
-	return dsq->continuity.indexOfIngredientData(this);
-}
-
-bool IngredientData::hasIET(IngredientEffectType iet)
-{
-	for (IngredientEffects::iterator i = effects.begin(); i != effects.end(); i++)
-	{
-		if ((*i).type == iet)
-			return true;
-	}
-	return false;
-}
-
-Ingredient::Ingredient(const Vector &pos, IngredientData *data, int amount)
+Ingredient::Ingredient(const Vector &pos, int ingId, int amount)
 	: Entity()
-	, data(data)
+	, isRotKind(false)
 	, used(false)
 	, gone(false)
 	, amount(amount)
 {
+	assert(ingId >= 0);
 	addType(SCO_INGREDIENT);
+	this->ingredientDataId = ingId;
 	entityType = ET_INGREDIENT;
 	position = pos;
 	lifeSpan = 30;
-	if (data)
-	{
-		setTexture("ingredients/"+data->gfx);
-	}
+	const IngredientData *data = gamedata.getIngredientDataById(ingId);
+	assert(data);
+	setTexture(data->getTexture());
+	isRotKind = data->rotKind;
 	int mag = 600;
-	if (isRotKind())
+	if (isRotKind)
 		velocity = randVector(mag)*0.5f + Vector(0, -mag)*0.5f;
 	else
 		velocity = Vector(0,-mag*0.5f);
@@ -75,7 +49,7 @@ Ingredient::Ingredient(const Vector &pos, IngredientData *data, int amount)
 	scale = Vector(0.2f,0.2f);
 	scale.interpolateTo(Vector(1, 1), 0.75f);
 
-	if (isRotKind())
+	if (isRotKind)
 		rotation.z = randAngle360();
 
 	layer = LR_ENTITIES;
@@ -83,9 +57,8 @@ Ingredient::Ingredient(const Vector &pos, IngredientData *data, int amount)
 
 bool Ingredient::hasIET(IngredientEffectType iet)
 {
-	if (data)
-		return data->hasIET(iet);
-	return false;
+	const IngredientData *data = getIngredientData();
+	return data && data->hasIET(iet);
 }
 
 void Ingredient::destroy()
@@ -94,14 +67,9 @@ void Ingredient::destroy()
 	game->removeIngredient(this);
 }
 
-bool Ingredient::isRotKind()
+const IngredientData *Ingredient::getIngredientData() const
 {
-	return data && data->rotKind;
-}
-
-IngredientData *Ingredient::getIngredientData()
-{
-	return data;
+	return gamedata.getIngredientDataById(ingredientDataId);
 }
 
 void Ingredient::eat(Entity *e)
@@ -147,9 +115,11 @@ void Ingredient::onUpdate(float dt)
 			// got
 			safeKill();
 
-			dsq->continuity.pickupIngredient(data, 1);
-
-			game->pickupIngredientEffects(data);
+			if(const IngredientData *data = getIngredientData())
+			{
+				dsq->continuity.pickupIngredient(*data, 1);
+				game->pickupIngredientEffects(*data);
+			}
 
 			dsq->spawnParticleEffect("IngredientCollect", position);
 
@@ -172,7 +142,7 @@ void Ingredient::onUpdate(float dt)
 
 	velocity.capLength2D(1000);
 
-	if (isRotKind() && !velocity.isZero())
+	if (isRotKind && !velocity.isZero())
 	{
 		int mag = velocity.getLength2D();
 		if (velocity.x > 0)

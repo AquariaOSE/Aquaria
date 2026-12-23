@@ -6,15 +6,14 @@
 class Ingredient : public Entity
 {
 public:
-	Ingredient(const Vector &pos, IngredientData *data, int amount=1);
+	Ingredient(const Vector &pos, int ingId, int amount=1);
 	void destroy() OVERRIDE;
-	IngredientData *getIngredientData();
+	const IngredientData *getIngredientData() const;
 
 	void eat(Entity *e);
 	bool hasIET(IngredientEffectType iet);
 protected:
-	bool isRotKind();
-	IngredientData *data;
+	bool isRotKind;
 	bool used, gone;
 	float lifeSpan;
 	int amount;

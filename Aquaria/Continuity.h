@@ -4,6 +4,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include "DataStructures.h"
 #include "StatsAndAchievements.h"
 #include "GameEnums.h"
 #include "WorldMap.h"
@@ -14,22 +15,16 @@ class Avatar;
 class IngredientData;
 class Path;
 
-typedef std::map<int, TreasureDataEntry> TreasureData;
-
 
 class Continuity
 {
 public:
 	Continuity();
-	~Continuity() { clearIngredientData(); }
 	void init();
 	void shutdown();
 	void initAvatar(Avatar *a);
 	void refreshAvatarData(Avatar *a);
 	void reset();
-	bool hasItem(int type);
-	void pickup(int type, int amount=1);
-	void drop(int type);
 
 	void entityDied(Entity *eDead);
 
@@ -38,7 +33,7 @@ public:
 	void initFoodSort();
 	void sortFood();
 
-	bool isIngredientFull(IngredientData *data);
+	bool isIngredientFull(const IngredientData& data);
 
 	void setCostume(const std::string &c);
 
@@ -72,12 +67,6 @@ public:
 
 	bool hasLi();
 
-	std::string getDescriptionForSongSlot(int songSlot);
-	std::string getVoxForSongSlot(int songSlot);
-
-	std::string getIEString(IngredientData *data, size_t i);
-	std::string getAllIEString(IngredientData *data);
-
 	std::string getInternalFormName();
 
 	std::string getSaveFileName(int slot, const std::string &pfix);
@@ -95,8 +84,6 @@ public:
 	//GardenData gardenData;
 	Vector zoom;
 
-	std::string getIngredientGfx(const std::string &name);
-
 
 	WorldType getWorldType() { return worldType; }
 	void shiftWorlds();
@@ -109,8 +96,6 @@ public:
 	float getStory();
 	void setStory(float v);
 
-	float getSpeedType(size_t speedType);
-
 	FormType form;
 
 	void learnFormUpgrade(FormUpgradeType form);
@@ -119,33 +104,16 @@ public:
 	typedef std::map<FormUpgradeType, bool> FormUpgrades;
 	FormUpgrades formUpgrades;
 
-	void loadSongBank();
-	void loadIntoSongBank(const std::string &file);
 	int checkSong(const Song &song);
 	int checkSongAssisted(const Song &song);
-	typedef std::map<int, Song> SongMap;
-	SongMap songBank;
-
-	Song *getSongByIndex(int idx);
-
 
 	bool hasSong(int song);
-	int getSongTypeBySlot(size_t slot);
-	int getSongSlotByType(int type);
 	void learnSong(int song);
 	void unlearnSong(int song);
 	std::map<int, bool> knowsSong;
-	std::map<int, int> songSlotsToType;
-	std::map<int, int> songTypesToSlot;
-
-	std::map<int, std::string> songSlotDescriptions;
-	std::map<int, std::string> songSlotNames;
-	std::map<int, std::string> songSlotVox;
 
 	typedef std::map<std::string, int> EntityFlags;
 	EntityFlags entityFlags;
-
-	bool toggleMoveMode;
 
 	typedef std::list<GemData> Gems;
 	Gems gems;
@@ -167,42 +135,23 @@ public:
 	AuraType auraType;
 	float auraTimer;
 
-	EatData *getEatData(const std::string &name);
-	void loadEatBank();
-
 	bool isSongTypeForm(SongType s);
 
-	std::string getSongNameBySlot(int slot);
 	void toggleLiCombat(bool t);
 
-	void pickupIngredient(IngredientData *i, int amount, bool effects=true, bool learn=true);
-	int indexOfIngredientData(const IngredientData* data) const;
-	IngredientData *getIngredientHeldByName(const std::string &name) const; // an ingredient that the player actually has; in the ingredients list
-	IngredientData *getIngredientDataByName(const std::string &name); // an ingredient in the general data list; ingredientData
+	void pickupIngredient(const IngredientData& ing, size_t amount, bool effects=true, bool learn=true);
+	const IngredientData *getIngredientHeldByName(const std::string &name) const;
+	const IngredientData *getIngredientHeldByIndex(size_t idx) const; // This is not ing->id, but one in [ 0 .. getIngredientHeldSize() )
 
-	IngredientData *getIngredientHeldByIndex(size_t idx) const;
-	IngredientData *getIngredientDataByIndex(size_t idx);
+	size_t getIngredientHeldSize() const;
+	bool hasIngredients() const { return getIngredientHeldSize() > 0; }
+	IngredientAmount& getIngredientAmount(const IngredientData& data);
 
-	int getIngredientDataSize() const;
-	int getIngredientHeldSize() const;
-
-	bool applyIngredientEffects(IngredientData *data);
-
-	void loadIngredientData();
-	void loadIngredientData(const std::string &file);
-	void loadIngredientDisplayNames(const std::string& file);
-	bool hasIngredients() const { return !ingredients.empty(); }
-	IngredientDatas::size_type ingredientCount() const { return ingredients.size(); }
-	IngredientType getIngredientTypeFromName(const std::string &name) const;
-	std::string getIngredientDisplayName(const std::string& name) const;
+	bool applyIngredientEffects(const IngredientData& data);
 
 	void removeEmptyIngredients();
-	void spawnAllIngredients(const Vector &position);
 
 	std::vector<std::string> unsortedOrder;
-
-	typedef std::vector<Recipe> Recipes;
-	Recipes recipes;
 
 	void setSpeedMultiplier(float s, float t);
 	void setBiteMultiplier(float m, float t);
@@ -235,21 +184,12 @@ public:
 	EatData *getLastNaijaEat();
 	bool isNaijaEatsEmpty();
 
-	void loadPetData();
-	PetData *getPetData(size_t idx);
-
 	std::vector<EatData> naijaEats;
-
-	std::vector<PetData> petData;
-
-	std::string getIngredientAffectsString(IngredientData *data);
 
 	WorldMap worldMap;
 
-	TreasureData treasureData;
-
-	void loadTreasureData();
-
+	void clearIngredientProgress(); // call when ingredients and recipes are reloaded
+	bool isRecipeKnown(const Recipe& r) const { return knownRecipes.contains(r.index); }
 	void learnRecipe(Recipe *r, bool effects=true);
 	void learnRecipe(const std::string &result, bool effects=true);
 
@@ -269,8 +209,6 @@ public:
 	size_t maxEats;
 
 protected:
-	std::vector<EatData> eats;
-	std::vector<float> speedTypes;
 	float story;
 	WorldType worldType;
 
@@ -283,13 +221,9 @@ protected:
 	typedef std::map<std::string,std::string> StringFlags;
 	StringFlags stringFlags;
 private:
-	void clearIngredientData();
-
 	IngredientDatas ingredients; // held ingredients
-	IngredientDatas ingredientData; // all possible ingredients
-
-	typedef std::map<std::string,std::string> IngredientNameMap;
-	IngredientNameMap ingredientDisplayNames;
+	std::vector<IngredientAmount> ingredientAmounts; // IngredientData::index
+	SortedVector<int> knownRecipes; // Recipe::index
 };
 
 

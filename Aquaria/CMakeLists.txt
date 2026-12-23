@@ -30,9 +30,10 @@ SET(AQUARIA_SRCS
     FlockEntity.h
     Game.cpp
     Game.h
+    GameData.cpp
+    GameData.h
     GameEnums.cpp
     GameEnums.h
-    GameplayVariables.cpp
     GameStructs.cpp
     GameStructs.h
     GasCloud.cpp

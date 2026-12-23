@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "ActionMapper.h"
+#include "GameStructs.h"
 
 class BitmapText;
 class ToolTip;
@@ -117,7 +118,7 @@ private:
 
 	void refreshTreasureSlots();
 
-	Recipe *findRecipe(const std::vector<IngredientData*> &list);
+	Recipe *findRecipe(const IngredientDatas &list);
 	void onCook();
 	void onRecipes();
 	void updateCookList();
@@ -184,8 +185,7 @@ private:
 	void onNextRecipePage();
 	void onDebugSave();
 
-	typedef std::vector<IngredientData*> CookList;
-	CookList cookList;
+	IngredientDatas cookList;
 	std::vector<std::string> dropIngrNames;
 
 	float songMenuPlayDelay;

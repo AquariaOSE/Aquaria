@@ -16,22 +16,6 @@ class TileStorage;
 
 class MultiTileHelper;
 
-struct EntityGroupEntity
-{
-	std::string name;
-	std::string gfx;
-};
-
-typedef std::vector<EntityGroupEntity> EntityGroupEntities;
-
-struct EntityGroup
-{
-	std::string name;
-	EntityGroupEntities entities;
-};
-
-typedef std::vector<EntityGroup> EntityGroups;
-
 enum EditTypes
 {
 	ET_ELEMENTS		=0,

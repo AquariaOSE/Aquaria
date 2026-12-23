@@ -48,7 +48,7 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 
 
 
-	data = dsq->continuity.getIngredientDataByName(recipe->result);
+	data = gamedata.getIngredientDataByName(recipe->result);
 	if (data)
 	{
 		glow = new Quad("particles/glow", Vector(-100, 0));
@@ -57,7 +57,7 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 		glow->alphaMod = 0;
 		addChild(glow, PM_POINTER);
 
-		result = new Quad("ingredients/" + data->gfx, Vector(-100,0));
+		result = new Quad(data->getTexture(), Vector(-100,0));
 		result->scale = Vector(0.7f, 0.7f);
 		addChild(result, PM_POINTER);
 
@@ -66,7 +66,7 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 		text->color = 0;
 		text->position = result->position + Vector(0, 18);
 
-		text->setText(processFoodName(data->displayName));
+		text->setText(processFoodName(gamedata.getIngredientDisplayName(data->name)));
 		addChild(text, PM_POINTER);
 	}
 
@@ -92,12 +92,12 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 	for (size_t i = 0; i < recipe->names.size(); i++)
 	{
 		debugLog("recipe name: " + recipe->names[i].name);
-		IngredientData *data = dsq->continuity.getIngredientDataByName(recipe->names[i].name);
+		const IngredientData *data = gamedata.getIngredientDataByName(recipe->names[i].name);
 		if (data)
 		{
 			for (int j = 0; j < recipe->names[i].amount; j++)
 			{
-				ing[c] = new Quad("ingredients/" + data->gfx, Vector(100*c,0));
+				ing[c] = new Quad(data->getTexture(), Vector(100*c,0));
 				ing[c]->scale = Vector(0.7f, 0.7f);
 				addChild(ing[c], PM_POINTER);
 
@@ -105,7 +105,7 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 				text->scale = Vector(0.7f, 0.7f);
 				text->color = 0;
 				text->position = ing[c]->position + Vector(0, 18);
-				text->setText(processFoodName(data->displayName));
+				text->setText(processFoodName(gamedata.getIngredientDisplayName(data->name)));
 				addChild(text, PM_POINTER);
 
 				if (c < size)
@@ -136,7 +136,7 @@ RecipeMenuEntry::RecipeMenuEntry(Recipe *recipe) : RenderObject(), recipe(recipe
 			text->scale = Vector(0.8f, 0.8f);
 			text->position = Vector(100*c, 0);
 
-			std::string typeName = dsq->continuity.getIngredientDisplayName(recipe->types[i].typeName);
+			std::string typeName = gamedata.getIngredientDisplayName(recipe->types[i].typeName);
 
 			if (recipe->types[i].type != IT_ANYTHING)
 				typeName = stringbank.get(2031) + "\n" + typeName;
@@ -193,7 +193,7 @@ void RecipeMenuEntry::onUpdate(float dt)
 
 			for (size_t i = 0; i < data->effects.size(); i++)
 			{
-				ds << dsq->continuity.getIEString(data, i);
+				ds << gamedata.getIEString(*data, i);
 				if (i == data->effects.size()-1)
 				{
 
@@ -319,9 +319,9 @@ void RecipeMenu::slide(RenderObject *r, bool in, float t)
 size_t RecipeMenu::getNumKnown()
 {
 	size_t num = 0;
-	for (size_t i = 0; i < dsq->continuity.recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.recipes.size(); i++)
 	{
-		if (dsq->continuity.recipes[i].isKnown())
+		if (dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
 		{
 			num++;
 		}
@@ -331,7 +331,7 @@ size_t RecipeMenu::getNumKnown()
 
 size_t RecipeMenu::getNumPages()
 {
-	size_t numKnown = dsq->continuity.recipes.size();
+	size_t numKnown = gamedata.recipes.size();
 	size_t numPages = (numKnown/pageSize);
 
 
@@ -448,15 +448,15 @@ void RecipeMenu::createPage(size_t p)
 	size_t num = 0;
 	size_t startNum = p*pageSize;
 	size_t checkNum = 0;
-	for (size_t i = dsq->continuity.recipes.size(); i --> 0; )
+	for (size_t i = gamedata.recipes.size(); i --> 0; )
 	{
-		if (dsq->continuity.recipes[i].isKnown())
+		if (dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
 		{
 			if (checkNum >= startNum)
 			{
 				if (num < pageSize)
 				{
-					RecipeMenuEntry *r = new RecipeMenuEntry(&dsq->continuity.recipes[i]);
+					RecipeMenuEntry *r = new RecipeMenuEntry(&gamedata.recipes[i]);
 					recipeMenuEntries.push_back(r);
 
 					r->position = Vector(500-5, 65 + num * 70);

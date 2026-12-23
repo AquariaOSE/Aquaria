@@ -380,26 +380,26 @@ void StatsAndAchievements::EvaluateAchievement( Achievement &achievement )
 			bool didPoisonLoaf = false;
 			bool didVeggieSoup = false;
 
-			for (size_t i = 0; i < dsq->continuity.recipes.size(); i++ )
+			for (size_t i = 0; i < gamedata.recipes.size(); i++ )
 			{
-				if (dsq->continuity.recipes[i].isKnown())
+				if (dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
 				{
-					if (dsq->continuity.recipes[i].result == "LeafPoultice") {
+					if (gamedata.recipes[i].result == "LeafPoultice") {
 						didLeafPoultice = true;
-					} else if (dsq->continuity.recipes[i].result == "PoisonLoaf") {
+					} else if (gamedata.recipes[i].result == "PoisonLoaf") {
 						didPoisonLoaf = true;
-					} else if (dsq->continuity.recipes[i].result == "VeggieSoup") {
+					} else if (gamedata.recipes[i].result == "VeggieSoup") {
 						didVeggieSoup = true;
 					}
 				}
 			}
-			for (size_t i = 0; i < dsq->continuity.recipes.size(); i++ )
+			for (size_t i = 0; i < gamedata.recipes.size(); i++ )
 			{
-				if (!dsq->continuity.recipes[i].isKnown())
+				if (!dsq->continuity.isRecipeKnown(gamedata.recipes[i]))
 				{
-					if ((dsq->continuity.recipes[i].result == "LeafPoultice" && didLeafPoultice)
-						|| (dsq->continuity.recipes[i].result == "PoisonLoaf" && didPoisonLoaf)
-						|| (dsq->continuity.recipes[i].result == "VeggieSoup" && didVeggieSoup))
+					if ((gamedata.recipes[i].result == "LeafPoultice" && didLeafPoultice)
+						|| (gamedata.recipes[i].result == "PoisonLoaf" && didPoisonLoaf)
+						|| (gamedata.recipes[i].result == "VeggieSoup" && didVeggieSoup))
 					{}
 					else {
 

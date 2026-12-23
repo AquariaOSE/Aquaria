@@ -436,7 +436,7 @@ void DSQ::debugMenu()
 				int i = 0;
 				if (c == '1')
 				{
-					v.load();
+					gamedata.v.load();
 
 					particleManager->loadParticleBank(particleBank1, particleBank2);
 
@@ -444,15 +444,15 @@ void DSQ::debugMenu()
 					// still might crash here
 					Shot::killAllShots();
 					Shot::loadShotBank(shotBank1, shotBank2);
-					continuity.loadEatBank();
+					gamedata.loadEatBank();
 
-					game->loadEntityTypeList();
+					gamedata.loadEntityTypeList();
 					if (afterEffectManager)
 					{
 						afterEffectManager->loadShaders();
 					}
 					user.load();
-					continuity.loadIngredientData();
+					gamedata.loadIngredientData();
 				}
 				else if (c == '2')
 				{
@@ -777,11 +777,7 @@ void DSQ::init()
 	errorLog("AQUARIA_DEBUG_SHOW_PATHS:\n" + getPathInfoStr());
 #endif
 
-
-	loadStringBank();
-
-	vars = &v;
-	v.load();
+	gamedata.load();
 
 	// steam callbacks are inited here
 	continuity.init();
@@ -1350,7 +1346,7 @@ void DSQ::init()
 	removeRenderObject(url);
 
 	if (useFrameBuffer && frameBuffer.isInited())
-		afterEffectManager = new AfterEffectManager(vars->afterEffectsXDivs,vars->afterEffectsYDivs);
+		afterEffectManager = new AfterEffectManager(gamedata.v.afterEffectsXDivs,gamedata.v.afterEffectsYDivs);
 	else
 		afterEffectManager = 0;
 
@@ -1688,9 +1684,9 @@ void DSQ::_debugLog(const std::string &s)
 
 int DSQ::getEntityTypeIndexByName(std::string s)
 {
-	for (size_t i = 0; i < game->entityTypeList.size(); i++)
+	for (size_t i = 0; i < gamedata.entityTypeList.size(); i++)
 	{
-		EntityClass *t = &game->entityTypeList[i];
+		EntityClass *t = &gamedata.entityTypeList[i];
 		if (t->name == s)
 			return t->idx;
 	}
@@ -3411,22 +3407,6 @@ bool DSQ::canOpenEditor() const
 	return isDeveloperKeys() || (mod.isActive() && !mod.isEditorBlocked());
 }
 
-void DSQ::loadTileEffects()
-{
-	bool found = false;
-	std::string fn;
-	if (mod.isActive())
-	{
-		fn = mod.getPath() + "elementeffects.txt";
-		if(exists(fn))
-			found = true;
-	}
-	if(!found)
-		fn = "data/elementeffects.txt";
-
-	return tilemgr.loadTileEffects(fn.c_str());
-}
-
 bool DSQ::loadTileset(std::string pack, const unsigned char *usedIdx, size_t usedIdxLen)
 {
 	stringToLower(pack);
@@ -4138,11 +4118,6 @@ ParticleEffect *DSQ::spawnParticleEffect(const std::string &name, Vector positio
 	return e;
 }
 
-void DSQ::spawnAllIngredients(const Vector &position)
-{
-	continuity.spawnAllIngredients(position);
-}
-
 void DSQ::updatepecue(float dt)
 {
 	if (!particlesPaused)
@@ -4329,29 +4304,6 @@ void DSQ::importActionButtons()
 		const ActionSet& as = user.control.actionSets[i-1];
 		ActionButtonStatus *abs = actionStatus[i];
 		abs->import(as);
-	}
-}
-
-void DSQ::loadStringBank()
-{
-	stringbank.clear();
-
-#define BANKSTRING(id, str) stringbank.set(id, str)
-#include "StringBank_gen.h"
-#undef BANKSTRING
-
-	// First, load the default string banks
-	stringbank.load("data/stringbank.txt");
-	if (mod.isActive())
-		stringbank.load(mod.getPath() + "stringbank.txt");
-
-	// Then, load localized ones. If some entries in these are missing, the default for each is taken.
-	std::string fname = localisePath("data/stringbank.txt");
-	stringbank.load(fname);
-
-	if (mod.isActive()) {
-		fname = localisePath(mod.getPath() + "stringbank.txt", mod.getPath());
-		stringbank.load(fname);
 	}
 }
 

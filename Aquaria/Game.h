@@ -87,18 +87,6 @@ struct MinimapIcon
 typedef std::list<Ingredient*> Ingredients;
 
 
-class EntityClass
-{
-public:
-	EntityClass(std::string name, bool script=false, int idx=-1, std::string prevGfx="", float prevScale=1)
-		: name(name), prevScale(prevScale), prevGfx(prevGfx), script(script), idx(idx) {}
-	std::string name;
-	float prevScale;
-	std::string prevGfx;
-	bool script;
-	int idx;
-};
-
 struct EntitySaveData
 {
 public:
@@ -159,7 +147,6 @@ public:
 	bool saveScene(std::string scene);
 
 	void postInitEntities();
-	EntityClass *getEntityClassForEntityType(const std::string &type);
 
 	InterpolatedVector sceneColor, sceneColor2, sceneColor3;
 
@@ -171,7 +158,7 @@ public:
 	void togglePause(bool v);
 
 	Ingredient* spawnIngredient(const std::string &ing, const Vector &pos, int times=1, int out=0);
-	void spawnIngredientFromEntity(Entity *ent, IngredientData *data);
+	Ingredient* spawnIngredientFromEntity(Entity *ent, int ingId);
 
 	Ingredient *getNearestIngredient(const Vector &pos, float radius);
 	Entity *getNearestEntity(const Vector &pos, float radius, Entity *ignore = 0, EntityType et=ET_NOTYPE, DamageType dt=DT_NONE, int lrStart=-1, int lrEnd=-1);
@@ -246,11 +233,7 @@ public:
 	void toggleWorldMap(bool on);
 	void toggleWorldMap(); // on or off
 
-	typedef std::vector<EntityClass> EntityTypeList;
-	EntityTypeList entityTypeList;
-	void loadEntityTypeList();
 	std::vector<EntitySaveData> entitySaveData;
-	int getIdxForEntityType(std::string type);
 
 	void setCameraFollow(Vector *position);
 	Shot *fireShot(const std::string &bankShot, Entity *firer, Entity *target=0, const Vector &pos=Vector(0,0,0), const Vector &aim=Vector(0,0,0), bool playSfx=true);
@@ -311,7 +294,6 @@ public:
 
 	WaterSurfaceRender *waterSurfaceRender;
 
-	EntityGroups entityGroups;
 
 	std::string getNoteName(int n, const std::string &pre="");
 
@@ -351,7 +333,6 @@ public:
 	Entity *currentPet;
 	Entity* setActivePet(int flag);
 
-	void spawnAllIngredients(const Vector &position);
 	void createGradient();
 
 	std::string saveMusic;
@@ -372,7 +353,7 @@ public:
 	bool invincibleOnNested;
 	bool hasPlayedLow;
 
-	void pickupIngredientEffects(IngredientData *data);
+	void pickupIngredientEffects(const IngredientData& data);
 
 	void bindInput();
 
@@ -466,7 +447,7 @@ protected:
 	std::vector<int> ignoredActions;
 
 private:
-	Ingredients ingredients;
+	Ingredients ingredients; // TODO: remove this
 	InGameMenu *themenu;
 	static unsigned char grid[MAX_GRID][MAX_GRID];
 };

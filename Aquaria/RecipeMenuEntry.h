@@ -17,7 +17,7 @@ protected:
 	Quad *result, *ing[3];
 	Quad *glow;
 	BitmapText *description;
-	IngredientData *data;
+	const IngredientData *data;
 
 	Recipe *recipe;
 

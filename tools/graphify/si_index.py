@@ -161,6 +161,9 @@ def parse_scriptinterface(path=SI):
                 systems[root] += 1
         for g in OTHER_GLOBALS_RE.findall(body):
             systems[g] += 1
+        n = len(re.findall(r'\bgamedata\.', body))
+        if n:
+            systems['gamedata'] += n
         n = len(COLLISION_RE.findall(body))
         if n:
             systems['collision'] += n

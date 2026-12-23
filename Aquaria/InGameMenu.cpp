@@ -75,7 +75,7 @@ public:
 	int slot;
 	static int foodSlotIndex;
 
-	IngredientData *getIngredient() { return ingredient; }
+	const IngredientData *getIngredient() const { return ingredient; }
 
 	float scaleFactor;
 
@@ -93,12 +93,12 @@ protected:
 	float doubleClickDelay;
 	float grabTime;
 	int lastAmount;
-	IngredientData *lastIngredient;
+	const IngredientData *lastIngredient;
 	Vector originalPosition;
 	void onUpdate(float dt) OVERRIDE;
 	DebugFont *label;
 	bool inCookSlot;
-	IngredientData *ingredient;
+	const IngredientData *ingredient;
 	Quad *lid;
 };
 
@@ -141,9 +141,9 @@ public:
 	void toggleValid(bool b);
 	bool isEmpty();
 	bool isTrash();
-	void setIngredient(IngredientData *i, bool effects=true);
+	void setIngredient(const IngredientData *i, bool effects=true);
 	void dropFood();
-	IngredientData *getIngredient();
+	const IngredientData *getIngredient() const;
 	void animateLid(bool down, bool longAnim=true);
 protected:
 	bool trash;
@@ -155,7 +155,7 @@ protected:
 
 	size_t slot;
 private:
-	IngredientData *foodHolderIngredient;
+	const IngredientData *foodHolderIngredient;
 };
 
 class SongSlot : public AquariaGuiQuad
@@ -175,7 +175,7 @@ protected:
 
 PetSlot::PetSlot(int pet, float scaleFactor) : AquariaGuiQuad(), scaleFactor(scaleFactor)
 {
-	PetData *p = dsq->continuity.getPetData(pet);
+	PetData *p = gamedata.getPetData(pet);
 	if (p)
 	{
 		std::string fn = "collectibles/egg-" + p->namePart;
@@ -209,7 +209,7 @@ void PetSlot::onUpdate(float dt)
 
 		if (wasSlot)
 		{
-			PetData *p = dsq->continuity.getPetData(petidx);
+			PetData *p = gamedata.getPetData(petidx);
 			if (p)
 			{
 				std::string fn = "collectibles/egg-" + p->namePart;
@@ -326,20 +326,21 @@ bool FoodHolder::isEmpty()
 	return (foodHolderIngredient == 0);
 }
 
-IngredientData *FoodHolder::getIngredient()
+const IngredientData *FoodHolder::getIngredient() const
 {
 	return foodHolderIngredient;
 }
 
-void FoodHolder::setIngredient(IngredientData *i, bool effects)
+void FoodHolder::setIngredient(const IngredientData *i, bool effects)
 {
-	IngredientData *oldi = foodHolderIngredient;
+	const IngredientData *oldi = foodHolderIngredient;
 	foodHolderIngredient = i;
 
 	if (oldi) {
-		if (oldi->held > 0)
-			oldi->held --;
-		oldi->amount ++;
+		IngredientAmount& a = dsq->continuity.getIngredientAmount(*oldi);
+		if (a.held > 0)
+			a.held --;
+		a.amount ++;
 	}
 
 	if (!i)
@@ -356,11 +357,12 @@ void FoodHolder::setIngredient(IngredientData *i, bool effects)
 	}
 	else
 	{
-		i->held ++;
-		if (i->amount > 0)
-			i->amount --;
+		IngredientAmount& a = dsq->continuity.getIngredientAmount(*i);
+		a.held ++;
+		if (a.amount > 0)
+			a.amount --;
 
-		ing->setTexture("Ingredients/" + i->gfx);
+		ing->setTexture(i->getTexture());
 		ing->renderQuad = true;
 		if (effects)
 		{
@@ -448,18 +450,19 @@ void FoodSlot::setOriginalPosition(const Vector &op)
 void FoodSlot::refresh(bool effects)
 {
 	int offset = themenu->currentFoodPage*foodPageSize;
-	IngredientData *i = dsq->continuity.getIngredientHeldByIndex(offset+slot);
+	const IngredientData *i = dsq->continuity.getIngredientHeldByIndex(offset+slot);
+	const int amount = i ? dsq->continuity.getIngredientAmount(*i).amount : 0;
 	if (i)
 	{
 		ingredient = i;
 
-		if (i->amount > 0)
+		if (amount > 0)
 		{
 			std::ostringstream os;
-			if (i->amount > 1)
-				os << i->amount << "/" << i->maxAmount;
+			if (amount > 1)
+				os << amount << "/" << i->maxAmount;
 			label->setText(os.str());
-			setTexture("Ingredients/" + i->gfx);
+			setTexture(i->getTexture());
 			renderQuad = true;
 		}
 		else
@@ -483,7 +486,7 @@ void FoodSlot::refresh(bool effects)
 
 	scale.interpolateTo(Vector(1,1)*scaleFactor,0.001f);
 
-	if (ingredient != 0 && (i != lastIngredient || (i && i->amount != lastAmount)))
+	if (ingredient != 0 && (i != lastIngredient || (i && amount != lastAmount)))
 	{
 		if (effects)
 		{
@@ -497,10 +500,7 @@ void FoodSlot::refresh(bool effects)
 	}
 
 	lastIngredient = i;
-	if (i)
-		lastAmount = i->amount;
-	else
-		lastAmount = 0;
+	lastAmount = amount;
 }
 
 void FoodSlot::eatMe()
@@ -519,10 +519,10 @@ void FoodSlot::eatMe()
 
 		if (!ingredient->effects.empty())
 		{
-			bool eaten = dsq->continuity.applyIngredientEffects(ingredient);
+			bool eaten = dsq->continuity.applyIngredientEffects(*ingredient);
 			if(eaten)
 			{
-				ingredient->amount--;
+				dsq->continuity.getIngredientAmount(*ingredient).amount--;
 				dsq->continuity.removeEmptyIngredients();
 				themenu->refreshFoodSlots(true);
 			}
@@ -538,7 +538,7 @@ void FoodSlot::eatMe()
 void FoodSlot::moveRight()
 {
 	if (!ingredient) return;
-	if (ingredient->amount <= 0) return;
+	if (dsq->continuity.getIngredientAmount(*ingredient).amount <= 0) return;
 
 	for (int i = foodHolders.size()-1; i >= 0; i--)
 	{
@@ -555,9 +555,9 @@ void FoodSlot::moveRight()
 void FoodSlot::discard()
 {
 	if (!ingredient) return;
-	if (ingredient->amount <= 0) return;
+	if (dsq->continuity.getIngredientAmount(*ingredient).amount <= 0) return;
 
-	ingredient->amount--;
+	dsq->continuity.getIngredientAmount(*ingredient).amount--;
 	themenu->dropIngrNames.push_back(ingredient->name);
 	dsq->continuity.removeEmptyIngredients();
 	themenu->refreshFoodSlots(true);
@@ -578,7 +578,7 @@ void FoodSlot::onUpdate(float dt)
 		if (doubleClickDelay < 0) doubleClickDelay = 0;
 	}
 
-	if (alphaMod==1 && ingredient && ingredient->amount > 0)
+	if (alphaMod==1 && ingredient && dsq->continuity.getIngredientAmount(*ingredient).amount > 0)
 	{
 		if (foodSlotIndex == slot)
 		{
@@ -671,10 +671,10 @@ void FoodSlot::onUpdate(float dt)
 
 		if ((core->mouse.position - getWorldPosition()).isLength2DIn(16))
 		{
-			themenu->foodLabel->setText(ingredient->displayName);
+			themenu->foodLabel->setText(gamedata.getIngredientDisplayName(ingredient->name));
 			themenu->foodLabel->alpha.interpolateTo(1, 0.2f);
 
-			themenu->foodDescription->setText(dsq->continuity.getIngredientAffectsString(ingredient));
+			themenu->foodDescription->setText(gamedata.getAllIEString(*ingredient));
 			themenu->foodDescription->alpha.interpolateTo(1, 0.2f);
 
 			if (core->mouse.buttons.left && foodSlotIndex == -1)
@@ -718,7 +718,7 @@ void FoodSlot::onUpdate(float dt)
 
 SongSlot::SongSlot(int songSlot) : AquariaGuiQuad(), songSlot(songSlot)
 {
-	songType = dsq->continuity.getSongTypeBySlot(songSlot);
+	songType = gamedata.getSongTypeBySlot(songSlot);
 	std::ostringstream os;
 	os << "Song/SongSlot-" << songSlot;
 	setTexture(os.str());
@@ -731,7 +731,7 @@ SongSlot::SongSlot(int songSlot) : AquariaGuiQuad(), songSlot(songSlot)
 
 	mbDown = false;
 
-	if (dsq->continuity.isSongTypeForm((SongType)dsq->continuity.getSongTypeBySlot(songSlot)))
+	if (dsq->continuity.isSongTypeForm((SongType)gamedata.getSongTypeBySlot(songSlot)))
 		scale = Vector(0.9f, 0.9f);
 	else
 		scale = Vector(0.6f, 0.6f);
@@ -746,7 +746,7 @@ void SongSlot::onUpdate(float dt)
 		if ((core->mouse.position - getWorldPosition()).isLength2DIn(24))
 		{
 			themenu->playSongInMenu(songType);
-			themenu->songLabel->setText(dsq->continuity.getSongNameBySlot(songSlot));
+			themenu->songLabel->setText(gamedata.getSongNameBySlot(songSlot));
 			themenu->songLabel->alpha.interpolateTo(1, 0.2f);
 			const bool anyButton = core->mouse.buttons.left || core->mouse.buttons.right;
 			if (!mbDown && anyButton)
@@ -759,7 +759,7 @@ void SongSlot::onUpdate(float dt)
 
 				themenu->playSongInMenu(songType, 1);
 				if (!dsq->sound->isPlayingVoice())
-					dsq->voice(dsq->continuity.getVoxForSongSlot(songSlot));
+					dsq->voice(gamedata.getVoxForSongSlot(songSlot));
 			}
 			glow->alpha.interpolateTo(0.2f, 0.15f);
 		}
@@ -822,14 +822,14 @@ void TreasureSlot::onUpdate(float dt)
 
 					themenu->treasureLabel->setText(treasureName);
 					themenu->treasureLabel->alpha = 1;
-					themenu->treasureCloseUp->setTexture(dsq->continuity.treasureData[flag].gfx);
+					themenu->treasureCloseUp->setTexture(gamedata.getTreasureData(flag).gfx);
 
 					themenu->treasureCloseUp->alpha = 1;
 
 					themenu->treasureDescription->setText(treasureDesc, Vector(400,450), 400);
 					themenu->treasureDescription->alpha = 1;
 
-					themenu->use->alpha = dsq->continuity.treasureData[flag].use;
+					themenu->use->alpha = gamedata.getTreasureData(flag).use;
 
 					themenu->selectedTreasureFlag = flag;
 
@@ -861,8 +861,8 @@ void TreasureSlot::refresh()
 	if (flag >= FLAG_COLLECTIBLE_START && flag < FLAG_COLLECTIBLE_END && dsq->continuity.getFlag(flag)>0)
 	{
 		// get treasure image somehow
-		setTexture(dsq->continuity.treasureData[flag].gfx);
-		float scl = dsq->continuity.treasureData[flag].sz;
+		setTexture(gamedata.getTreasureData(flag).gfx);
+		float scl = gamedata.getTreasureData(flag).sz;
 
 		float w = width;
 		float h = height;
@@ -1182,21 +1182,16 @@ void InGameMenu::updatePreviewRecipe()
 	}
 	else{
 		Recipe *r = findRecipe(cookList);
+		std::string tex;
 
-		IngredientData *data=0;
+		if (r && dsq->continuity.isRecipeKnown(*r))
+			tex = gamedata.getIngredientTexture(r->result);
 
-		if (r && r->isKnown())
-		{
-			data = dsq->continuity.getIngredientDataByName(r->result);
-			previewRecipe->setTexture("ingredients/"+data->gfx);
-		}
-		else
-		{
-			previewRecipe->setTexture("gui/question-mark");
-		}
+		if(tex.empty())
+			tex = "gui/question-mark";
 
+		previewRecipe->setTexture(tex);
 		previewRecipe->alpha.interpolateTo(1, t);
-
 	}
 }
 
@@ -1262,7 +1257,7 @@ void InGameMenu::show(bool ignoreInput, bool optionsOnly, MenuPage menuPage)
 
 		for (size_t i = 0; i < songSlots.size(); i++)
 		{
-			if (dsq->continuity.hasSong(dsq->continuity.getSongTypeBySlot(i)))
+			if (dsq->continuity.hasSong(gamedata.getSongTypeBySlot(i)))
 				songSlots[i]->alpha.interpolateTo(1, t);
 			else
 				songSlots[i]->alpha = 0;
@@ -1579,7 +1574,7 @@ void InGameMenu::sortFood()
 	foodHolderNames.resize(foodHolders.size());
 
 	for (size_t i = 0; i < foodHolders.size(); i++) {
-		IngredientData *ing = foodHolders[i]->getIngredient();
+		const IngredientData *ing = foodHolders[i]->getIngredient();
 		if (ing)
 			foodHolderNames[i] = ing->name;
 	}
@@ -1600,7 +1595,7 @@ void InGameMenu::sortFood()
 
 	for (size_t i = 0; i < foodHolders.size(); i++) {
 		if (!foodHolderNames[i].empty()) {
-			IngredientData *ing = dsq->continuity.getIngredientHeldByName(foodHolderNames[i]);
+			const IngredientData *ing = dsq->continuity.getIngredientHeldByName(foodHolderNames[i]);
 			foodHolders[i]->setIngredient(ing, false);
 		}
 	}
@@ -2190,7 +2185,7 @@ void InGameMenu::create()
 		songSlots[i] = new SongSlot(i);
 		float angle = 0;
 		Vector pos;
-		SongType s = (SongType)dsq->continuity.getSongTypeBySlot(i);
+		SongType s = (SongType)gamedata.getSongTypeBySlot(i);
 		if (dsq->continuity.isSongTypeForm(s))
 		{
 			angle = (float(outer)/float(numForms))*PI*2;
@@ -2336,10 +2331,10 @@ void InGameMenu::create()
 
 	Panel *petsPage = pages[MENUPAGE_PETS];
 
-	petSlots.resize(dsq->continuity.petData.size());
+	petSlots.resize(gamedata.petData.size());
 	for (size_t i = 0; i < petSlots.size(); i++)
 	{
-		PetData *p = dsq->continuity.getPetData(i);
+		PetData *p = gamedata.getPetData(i);
 		if (p)
 		{
 			petSlots[i] = new PetSlot(i, MENUBG_SCALE);
@@ -2493,7 +2488,7 @@ void InGameMenu::onPrevFoodPage()
 	{
 		if (dsq->continuity.hasIngredients())
 		{
-			currentFoodPage = ((dsq->continuity.ingredientCount()-1)/foodPageSize);
+			currentFoodPage = ((dsq->continuity.getIngredientHeldSize()-1)/foodPageSize);
 			refreshFoodSlots(false);
 		}
 	}
@@ -2512,7 +2507,7 @@ void InGameMenu::onPrevFoodPage()
 void InGameMenu::onNextFoodPage()
 {
 	int lastFoodPage = currentFoodPage;
-	if ((currentFoodPage+1)*foodPageSize < dsq->continuity.ingredientCount())
+	if ((currentFoodPage+1)*foodPageSize < dsq->continuity.getIngredientHeldSize())
 	{
 		currentFoodPage++;
 		refreshFoodSlots(false);
@@ -2552,16 +2547,18 @@ void InGameMenu::onUseTreasure(int flag)
 }
 
 
-static bool ingType(const std::vector<IngredientData*> &list, IngredientType type, int amount=1)
+typedef std::map<const IngredientData*, int> MarkedIngredients;
+
+static bool ingType(const IngredientDatas &list, MarkedIngredients &marked, IngredientType type, int amount=1)
 {
 	int c = 0;
 	for (size_t i = 0; i < list.size(); i++)
 	{
-		IngredientData *data = list[i];
-		if ((data->marked < data->held) && (data->type == type || type == IT_ANYTHING))
+		const IngredientData *data = list[i];
+		if ((marked[data] < dsq->continuity.getIngredientAmount(*data).held) && (data->type == type || type == IT_ANYTHING))
 		{
 			if (type != IT_ANYTHING)
-				data->marked++;
+				marked[data]++;
 			c++;
 			if (c == amount)
 				return true;
@@ -2570,15 +2567,15 @@ static bool ingType(const std::vector<IngredientData*> &list, IngredientType typ
 	return false;
 }
 
-static bool ingName(const std::vector<IngredientData*> &list, const std::string &name, int amount=1)
+static bool ingName(const IngredientDatas &list, MarkedIngredients &marked, const std::string &name, int amount=1)
 {
 	int c = 0;
 	for (size_t i = 0; i < list.size(); i++)
 	{
-		IngredientData *data = list[i];
-		if ((data->marked < data->held) && (nocasecmp(data->name, name)==0))//data->name == name)
+		const IngredientData *data = list[i];
+		if ((marked[data] < dsq->continuity.getIngredientAmount(*data).held) && (nocasecmp(data->name, name)==0))//data->name == name)
 		{
-			data->marked++;
+			marked[data]++;
 			c++;
 			if (c == amount)
 				return true;
@@ -2588,21 +2585,21 @@ static bool ingName(const std::vector<IngredientData*> &list, const std::string 
 }
 
 
-Recipe *InGameMenu::findRecipe(const std::vector<IngredientData*> &list)
+Recipe *InGameMenu::findRecipe(const IngredientDatas &list)
 {
 	if (list.size() < 2) return 0;
 
 	// there will be a number of types and a number of names
 	Recipe *r = 0;
 	Recipe *tr = 0;
+	MarkedIngredients marked;
 	size_t q = 0, q2 = 0;
-	for (size_t rc = 0; rc < dsq->continuity.recipes.size(); rc++)
+	for (size_t rc = 0; rc < gamedata.recipes.size(); rc++)
 	{
-		for (size_t i = 0; i < list.size(); i++)
-			list[i]->marked = 0;
+		marked.clear();
 
 		tr = 0;
-		r = &dsq->continuity.recipes[rc];
+		r = &gamedata.recipes[rc];
 		tr = r;
 		q = 0;
 
@@ -2624,7 +2621,7 @@ Recipe *InGameMenu::findRecipe(const std::vector<IngredientData*> &list)
 		for (size_t c = 0; c < r->types.size(); c++)
 		{
 			RecipeType *t = &r->types[c];
-			if (ingType(list, t->type, t->amount))
+			if (ingType(list, marked, t->type, t->amount))
 				q++;
 			else
 				break;
@@ -2647,7 +2644,7 @@ Recipe *InGameMenu::findRecipe(const std::vector<IngredientData*> &list)
 			for (size_t c = 0; c < r->names.size(); c++)
 			{
 				RecipeName *n = &r->names[c];
-				if (ingName(list, n->name, n->amount))
+				if (ingName(list, marked, n->name, n->amount))
 					q2++;
 				else
 					break;
@@ -2672,9 +2669,6 @@ Recipe *InGameMenu::findRecipe(const std::vector<IngredientData*> &list)
 		}
 	}
 
-	for (size_t i = 0; i < list.size(); i++)
-		list[i]->marked = 0;
-
 	return 0;
 }
 
@@ -2683,7 +2677,7 @@ void InGameMenu::updateCookList()
 	cookList.clear();
 	for (size_t i = 0; i < foodHolders.size(); i++)
 	{
-		IngredientData *ing = foodHolders[i]->getIngredient();
+		const IngredientData *ing = foodHolders[i]->getIngredient();
 		if (!foodHolders[i]->isTrash() && ing)
 		{
 			std::ostringstream os;
@@ -2731,11 +2725,11 @@ void InGameMenu::onCook()
 
 	isCooking = true;
 
-	IngredientData *data=0;
+	const IngredientData *data=0;
 	Recipe *r = findRecipe(cookList);
 
 	if (r)
-		data = dsq->continuity.getIngredientDataByName(r->result);
+		data = gamedata.getIngredientDataByName(r->result);
 	else if(game->cookingScript)
 	{
 		const char *p1 = cookList[0]->name.c_str();
@@ -2745,7 +2739,7 @@ void InGameMenu::onCook()
 		if(game->cookingScript->call("cookFailure", p1, p2, p3, &ingname))
 		{
 			if(ingname.length())
-				data = dsq->continuity.getIngredientDataByName(ingname);
+				data = gamedata.getIngredientDataByName(ingname);
 			if(!data)
 				goto endcook;
 		}
@@ -2754,9 +2748,9 @@ void InGameMenu::onCook()
 	if(!data)
 	{
 		dsq->sound->playSfx("Denied");
-		data = dsq->continuity.getIngredientDataByName("SeaLoaf");
+		data = gamedata.getIngredientDataByName("SeaLoaf");
 
-		bool tooMany = data && dsq->continuity.isIngredientFull(data);
+		bool tooMany = data && dsq->continuity.isIngredientFull(*data);
 
 		if (!tooMany)
 		{
@@ -2773,7 +2767,7 @@ void InGameMenu::onCook()
 
 	if (data)
 	{
-		cooked = !dsq->continuity.isIngredientFull(data);
+		cooked = !dsq->continuity.isIngredientFull(*data);
 	}
 
 	if (cooked)
@@ -2854,8 +2848,8 @@ void InGameMenu::onCook()
 		for (size_t i = 0; i < foodHolders.size(); i++)
 		{
 			if (!foodHolders[i]->isEmpty()) {
-				IngredientData *ing = foodHolders[i]->getIngredient();
-				if (!ing || ing->amount < ing->held)
+				const IngredientData *ing = foodHolders[i]->getIngredient();
+				if (!ing || dsq->continuity.getIngredientAmount(*ing).amount < dsq->continuity.getIngredientAmount(*ing).held)
 				{
 					haveLeftovers = false;
 					break;
@@ -2864,10 +2858,10 @@ void InGameMenu::onCook()
 		}
 		for (size_t i = 0; i < foodHolders.size(); i++)
 		{
-			IngredientData *ing = foodHolders[i]->getIngredient();
+			const IngredientData *ing = foodHolders[i]->getIngredient();
 			if (ing)
 			{
-				ing->amount--;
+				dsq->continuity.getIngredientAmount(*ing).amount--;
 			}
 
 			if (!haveLeftovers)
@@ -2892,10 +2886,9 @@ void InGameMenu::onCook()
 		if (data)
 		{
 			float t = 3;
-			std::string n = "Ingredients/" + data->gfx;
 			//Quad *e = new Quad();
 
-			showRecipe->setTexture(n);
+			showRecipe->setTexture(data->getTexture());
 			showRecipe->scale = Vector(0.5f, 0.5f);
 			showRecipe->scale.interpolateTo(Vector(1.2f, 1.2f), t);
 			showRecipe->alpha.ensureData();
@@ -2905,9 +2898,9 @@ void InGameMenu::onCook()
 			showRecipe->alpha.data->path.addPathNode(1, 0.6f);
 			showRecipe->alpha.data->path.addPathNode(0, 1);
 			showRecipe->alpha.startPath(t);
-		}
 
-		dsq->continuity.pickupIngredient(data, 1);
+			dsq->continuity.pickupIngredient(*data, 1);
+		}
 
 		dsq->continuity.removeEmptyIngredients();
 
@@ -3372,7 +3365,7 @@ void InGameMenu::toggleMainMenu(bool f)
 		SongSlot *ss=0;
 		for (size_t i = 0; i < songSlots.size(); i++)
 		{
-			if (dsq->continuity.hasSong(dsq->continuity.getSongTypeBySlot(i)))
+			if (dsq->continuity.hasSong(gamedata.getSongTypeBySlot(i)))
 			{
 				Vector p = songSlots[i]->getWorldPosition();
 				if (p.x > sm)
@@ -3708,7 +3701,7 @@ void InGameMenu::update(float dt)
 			if (dsq->continuity.hasIngredients())
 			{
 				int pageNum = (currentFoodPage+1);
-				int numPages = ((dsq->continuity.ingredientCount()-1)/foodPageSize)+1;
+				int numPages = ((dsq->continuity.getIngredientHeldSize()-1)/foodPageSize)+1;
 
 				std::ostringstream os;
 				os << pageNum << "/" << numPages;
@@ -3736,7 +3729,9 @@ void InGameMenu::update(float dt)
 		{
 			songMenuPlayDelay += dt;
 
-			Song s = dsq->continuity.songBank[playingSongInMenu];
+			Song s;
+			if (const Song *song = gamedata.getSongByIndex(playingSongInMenu))
+				s = *song;
 
 			if (currentSongMenuNote < s.notes.size())
 			{

@@ -458,15 +458,19 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\Aquaria\GameData.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\Aquaria\GameData.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\Aquaria\GameEnums.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\..\Aquaria\GameEnums.h"
-				>
-			</File>
-			<File
-				RelativePath="..\..\Aquaria\GameplayVariables.cpp"
 				>
 			</File>
 			<File

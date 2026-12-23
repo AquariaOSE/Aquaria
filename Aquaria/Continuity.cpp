@@ -33,20 +33,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include <tinyxml2.h>
 using namespace tinyxml2;
 
-const float webBitTime		= 2;
-const float defenseTime		= 15;
-const float speedTime		= 30;
-const float	biteTime		= 30;
-const float fishPoisonTime	= 30;
-const float energyTime		= 45;
-const float webTime			= 8;
-const float petPowerTime	= 30;
-const float lightTime		= 60;
-
 Continuity::Continuity()
 {
-	toggleMoveMode = false;
-
 	poisonBitTime = 1;
 	poisonBitTimeAvatar = 2;
 
@@ -54,66 +42,33 @@ Continuity::Continuity()
 	maxEats = 8;
 }
 
-bool Continuity::isIngredientFull(IngredientData *data)
+bool Continuity::isIngredientFull(const IngredientData& data)
 {
-	for (size_t i = 0; i < ingredients.size(); i++)
-	{
-		if (nocasecmp(ingredients[i]->name, data->name)==0)
-		{
-			if (ingredients[i]->amount >= ingredients[i]->maxAmount)
-				return true;
-			else
-				return false;
-		}
-	}
-	return false;
+	return getIngredientAmount(data).amount >= data.maxAmount;
 }
 
-void Continuity::pickupIngredient(IngredientData *d, int amount, bool effects, bool learn)
+void Continuity::pickupIngredient(const IngredientData& d, size_t amount, bool effects, bool learn)
 {
 	if(learn)
-		learnRecipe(d->name, effects);
+		learnRecipe(d.name, effects);
 
-	if (!getIngredientHeldByName(d->name))
+	if (!getIngredientHeldByName(d.name))
 	{
-		ingredients.push_back(d);
+		ingredients.push_back(&d);
 	}
 
-	if (d->amount < d->maxAmount - amount)
+	IngredientAmount& am = getIngredientAmount(d);
+	if (am.amount < d.maxAmount - amount)
 	{
-		d->amount += amount;
+		am.amount += amount;
 	}
 	else
 	{
-		d->amount = d->maxAmount;
+		am.amount = d.maxAmount;
 	}
 }
 
-int Continuity::indexOfIngredientData(const IngredientData* data) const
-{
-	for (size_t i = 0; i < ingredientData.size(); i++)
-	{
-		if (ingredientData[i]->name == data->name)
-		{
-			return i;
-		}
-	}
-	return -1;
-}
-
-#define FOR_INGREDIENTDATA(x) for (size_t x = 0; x < ingredientData.size(); x++)
-
-IngredientData *Continuity::getIngredientDataByName(const std::string &name)
-{
-	FOR_INGREDIENTDATA(i)
-	{
-		if (nocasecmp(ingredientData[i]->name, name)==0)
-			return ingredientData[i];
-	}
-	return 0;
-}
-
-IngredientData *Continuity::getIngredientHeldByName(const std::string &name) const
+const IngredientData *Continuity::getIngredientHeldByName(const std::string &name) const
 {
 	for (size_t i = 0; i < ingredients.size(); i++) {
 		if (nocasecmp(ingredients[i]->name, name)==0)
@@ -122,83 +77,19 @@ IngredientData *Continuity::getIngredientHeldByName(const std::string &name) con
 	return 0;
 }
 
-IngredientType Continuity::getIngredientTypeFromName(const std::string &name) const
+const IngredientData *Continuity::getIngredientHeldByIndex(size_t idx) const
 {
-	if (name == "Meat")
-		return IT_MEAT;
-	else if (name == "Oil")
-		return IT_OIL;
-	else if (name == "Egg")
-		return IT_EGG;
-	else if (name == "Part")
-		return IT_PART;
-	else if (name == "Bone")
-		return IT_BONE;
-	else if (name == "Shell")
-		return IT_SHELL;
-	else if (name == "Tentacle")
-		return IT_TENTACLE;
-	else if (name == "Berry")
-		return IT_BERRY;
-	else if (name == "Leaf")
-		return IT_LEAF;
-	else if (name == "Poultice")
-		return IT_POULTICE;
-	else if (name == "IceChunk")
-		return IT_ICECHUNK;
-	else if (name == "Bulb")
-		return IT_BULB;
-	else if (name == "Roll")
-		return IT_ROLL;
-	else if (name == "Soup")
-		return IT_SOUP;
-	else if (name == "Cake")
-		return IT_CAKE;
-	else if (name == "IceCream")
-		return IT_ICECREAM;
-	else if (name == "Loaf")
-		return IT_LOAF;
-	else if (name == "PerogiType")
-		return IT_PEROGI;
-	else if (name == "Mushroom")
-		return IT_MUSHROOM;
-	else if (name == "Anything")
-		return IT_ANYTHING;
-	else if (name.length() && isdigit(name[0]))
-		return (IngredientType)atoi(name.c_str());
-
-	return IT_NONE;
+	return idx < ingredients.size() ? ingredients[idx] : NULL;
 }
 
-std::string Continuity::getIngredientDisplayName(const std::string& name) const
+size_t Continuity::getIngredientHeldSize() const
 {
-	IngredientNameMap::const_iterator it = ingredientDisplayNames.find(name);
-	if (it != ingredientDisplayNames.end())
-		return it->second;
-
-	return splitCamelCase(name);
+	return ingredients.size();
 }
 
-IngredientData *Continuity::getIngredientHeldByIndex(size_t idx) const
+IngredientAmount& Continuity::getIngredientAmount(const IngredientData& data)
 {
-	if (idx >= ingredients.size()) return 0;
-	return ingredients[idx];
-}
-
-IngredientData *Continuity::getIngredientDataByIndex(size_t idx)
-{
-	if (idx >= ingredientData.size()) return 0;
-	return ingredientData[idx];
-}
-
-int Continuity::getIngredientDataSize() const
-{
-	return (int)ingredientData.size();
-}
-
-int Continuity::getIngredientHeldSize() const
-{
-	return (int)ingredients.size();
+	return ingredientAmounts[data.id];
 }
 
 void Continuity::initFoodSort()
@@ -271,19 +162,16 @@ void Continuity::sortFood()
 	{
 
 
-		std::vector<IngredientData*> sort;
+		std::vector<const IngredientData*> sort;
 
-		for (size_t i = 0; i < dsq->continuity.ingredients.size(); i++)
-		{
-			dsq->continuity.ingredients[i]->sorted = false;
-		}
+		SortedVector<const IngredientData*> sorted;
 
 		for (size_t j = 0; j < sortOrder.size(); j++)
 		{
-			for (size_t i = 0; i < dsq->continuity.ingredients.size(); i++)
+			for (size_t i = 0; i < ingredients.size(); i++)
 			{
-				IngredientData *data = dsq->continuity.ingredients[i];
-				if (!data->sorted)
+				const IngredientData *data = ingredients[i];
+				if (!sorted.contains(data))
 				{
 					if (sortOrder[j].type == IT_NONE || sortOrder[j].type == data->type)
 					{
@@ -291,7 +179,7 @@ void Continuity::sortFood()
 						{
 							if (sortOrder[j].name == data->name)
 							{
-								data->sorted = true;
+								sorted.insert(data);
 								sort.push_back(data);
 							}
 						}
@@ -303,7 +191,7 @@ void Continuity::sortFood()
 								{
 									if (sortOrder[j].effectAmount == 0 || data->effects[c].magnitude == sortOrder[j].effectAmount)
 									{
-										data->sorted = true;
+										sorted.insert(data);
 										sort.push_back(data);
 									}
 								}
@@ -311,7 +199,7 @@ void Continuity::sortFood()
 						}
 						else
 						{
-							data->sorted = true;
+							sorted.insert(data);
 							sort.push_back(data);
 						}
 					}
@@ -321,10 +209,10 @@ void Continuity::sortFood()
 
 		for (size_t i = 0; i < dsq->continuity.ingredients.size(); i++)
 		{
-			IngredientData *data = dsq->continuity.ingredients[i];
-			if (!data->sorted)
+			const IngredientData *data = ingredients[i];
+			if (!sorted.contains(data))
 			{
-				data->sorted = true;
+				sorted.insert(data);
 				sort.push_back(data);
 			}
 		}
@@ -441,149 +329,16 @@ void Continuity::setFishPoison(float m, float t)
 	fishPoison = m;
 }
 
-std::string Continuity::getIEString(IngredientData *data, size_t i)
-{
-	if (i >= data->effects.size()) return "";
-
-	IngredientEffect fx = data->effects[i];
-	IngredientEffectType useType = fx.type;
-
-	std::ostringstream os;
-
-	switch(useType)
-	{
-	case IET_HP:
-		if (fx.magnitude > 0)
-		{
-			std::ostringstream os;
-			os << stringbank.get(200) << " ";
-			os << stringbank.get(100) << " ";
-			os << fx.magnitude;
-			return os.str();
-		}
-		else
-		{
-			std::ostringstream os;
-			os << stringbank.get(200) << " ";
-			os << stringbank.get(101) << " ";
-			os << fabsf(fx.magnitude);
-			return os.str();
-		}
-	// break;
-	case IET_MAXHP:
-		return stringbank.get(201);
-	// break;
-	case IET_DEFENSE:
-		os << stringbank.get(202);
-		os << " " << fx.magnitude << " " << stringbank.get(205) << " " << defenseTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_SPEED:
-		os << stringbank.get(204) << " " << fx.magnitude;
-		os << " " << stringbank.get(205) << " " << speedTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_REGEN:
-		os << stringbank.get(206) << " " << fx.magnitude;
-		return os.str();
-	// break;
-	case IET_TRIP:
-		return stringbank.get(207);
-	// break;
-	case IET_EAT:
-		return stringbank.get(208);
-	// break;
-	case IET_BITE:
-		os << stringbank.get(209);
-		os << " " << stringbank.get(205) << " " << biteTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_FISHPOISON:
-		os << stringbank.get(217);
-		os << " " << stringbank.get(205) << " " << fishPoisonTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_INVINCIBLE:
-		os << stringbank.get(210);
-		os << " " << stringbank.get(205) << " " << (fx.magnitude*5) << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_ENERGY:
-		os << stringbank.get(211) << " " << fx.magnitude;
-		os << " " << stringbank.get(205) << " " << energyTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_BLIND:
-		return stringbank.get(212);
-	// break;
-	case IET_POISON:
-		if (fx.magnitude < 0)
-			return stringbank.get(213);
-		else
-			return stringbank.get(214);
-	// break;
-	case IET_YUM:
-		return stringbank.get(215);
-	// break;
-	case IET_WEB:
-		os << stringbank.get(219);
-		os << " " << stringbank.get(205) << " " << webTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_ALLSTATUS:
-		return stringbank.get(218);
-	// break;
-	case IET_PETPOWER:
-		os << stringbank.get(216);
-		os << " " << stringbank.get(205) << " " << petPowerTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_LIGHT:
-		os << stringbank.get(220);
-		os << " " << stringbank.get(205) << " " << lightTime << " " << stringbank.get(203);
-		return os.str();
-	// break;
-	case IET_LI:
-		return stringbank.get(227);
-	// break;
-	case IET_SCRIPT:
-		if(game->cookingScript)
-		{
-			std::string ret = "";
-			game->cookingScript->call("getIngredientEffectString", data->name.c_str(), &ret);
-			return ret;
-		}
-	break;
-	case IET_NONE:
-	case IET_RANDOM:
-	case IET_MAX:
-		break;
-	}
-
-	return "";
-}
-
-std::string Continuity::getAllIEString(IngredientData *data)
-{
-	std::ostringstream os;
-
-	for (size_t i = 0; i < data->effects.size(); i++)
-	{
-		os << getIEString(data, i) << "\n";
-	}
-
-	return os.str();
-}
 
 // returns true if eaten
-bool Continuity::applyIngredientEffects(IngredientData *data)
+bool Continuity::applyIngredientEffects(const IngredientData& data)
 {
 	bool eaten = true;
 	float y =0;
-	for (size_t i = 0; i < data->effects.size(); i++)
+	for (size_t i = 0; i < data.effects.size(); i++)
 	{
 		y = 300 + i * 40;
-		IngredientEffect fx = data->effects[i];
+		const IngredientEffect& fx = data.effects[i];
 		IngredientEffectType useType = fx.type;
 		if (fx.type == IET_RANDOM)
 		{
@@ -596,7 +351,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			debugLog("ingredient effect: hp");
 			if (fx.magnitude > 0)
 			{
-				dsq->centerMessage(getIEString(data, i), y);
+				dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 				core->sound->playSfx("CollectMana");
 
@@ -610,7 +365,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			}
 			else
 			{
-				dsq->centerMessage(getIEString(data, i), y, 1);
+				dsq->centerMessage(gamedata.getIEString(data, i), y, 1);
 
 				game->avatar->playHitSound();
 			}
@@ -630,7 +385,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->overlay2->alpha.data->path.addPathNode(0, 1);
 			dsq->overlay2->alpha.startPath(2);
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 		}
 		break;
 		case IET_DEFENSE:
@@ -647,7 +402,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			else
 				debugLog("unsupported magnitude for defense");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("defense");
 		}
@@ -658,7 +413,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->continuity.setSpeedMultiplier(1.0f + fx.magnitude*0.5f, speedTime);
 			debugLog("ingredient effect: speed");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("speedup");
 		}
@@ -668,7 +423,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->continuity.setRegen(fx.magnitude*5);
 			debugLog("ingredient effect: regen");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("regen");
 		}
@@ -678,12 +433,12 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->continuity.setTrip(fx.magnitude*30);
 			debugLog("ingredient effect: trip");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 		}
 		break;
 		case IET_EAT:
 		{
-			EatData *getter = dsq->continuity.getEatData(fx.string);
+			EatData *getter = gamedata.getEatData(fx.string);
 			if (getter)
 			{
 				EatData setter = *getter;
@@ -692,7 +447,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			}
 			debugLog("ingredient effect: eat");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("gulp");
 		}
@@ -702,7 +457,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->continuity.setBiteMultiplier(1.0f + fx.magnitude, biteTime);
 			debugLog("ingredient effect: bite");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("bite");
 		}
@@ -712,7 +467,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->continuity.setFishPoison(1.0f * fx.magnitude, fishPoisonTime);
 			debugLog("ingredient effect: fishPoison");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("poison");
 		}
@@ -721,7 +476,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 		{
 			dsq->continuity.setInvincible(fx.magnitude*5);
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("invincible");
 		}
@@ -730,7 +485,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 		{
 			dsq->continuity.setEnergy(fx.magnitude, energyTime);
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->sound->playSfx("energy");
 		}
@@ -740,7 +495,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			if (fx.magnitude < 0)
 			{
 				game->avatar->setBlind(0);
-				dsq->centerMessage(getIEString(data, i), y);
+				dsq->centerMessage(gamedata.getIEString(data, i), y);
 				dsq->sound->playSfx("regen");
 			}
 		}
@@ -750,7 +505,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			if (fx.magnitude < 0)
 			{
 				dsq->continuity.setPoison(0,0);
-				dsq->centerMessage(getIEString(data, i), y);
+				dsq->centerMessage(gamedata.getIEString(data, i), y);
 				dsq->sound->playSfx("regen");
 			}
 			else
@@ -758,13 +513,13 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 				dsq->sound->playSfx("poison");
 				float t = 30;
 				dsq->continuity.setPoison(fx.magnitude,t);
-				dsq->centerMessage(getIEString(data, i), y, 1);
+				dsq->centerMessage(gamedata.getIEString(data, i), y, 1);
 			}
 		}
 		break;
 		case IET_YUM:
 		{
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 			dsq->sound->playSfx("naijayum");
 		}
 		break;
@@ -772,7 +527,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 		{
 			dsq->sound->playSfx("spiderweb");
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 
 			dsq->continuity.setWeb(webTime);
 
@@ -783,7 +538,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 			dsq->sound->playSfx("regen");
 
 			dsq->continuity.cureAllStatus();
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 		}
 		break;
 		case IET_PETPOWER:
@@ -792,7 +547,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 
 			dsq->continuity.setPetPower(fx.magnitude, petPowerTime);
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 		}
 		break;
 		case IET_LIGHT:
@@ -801,7 +556,7 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 
 			dsq->continuity.setLight(fx.magnitude, lightTime);
 
-			dsq->centerMessage(getIEString(data, i), y);
+			dsq->centerMessage(gamedata.getIEString(data, i), y);
 		}
 		break;
 		case IET_LI:
@@ -815,354 +570,20 @@ bool Continuity::applyIngredientEffects(IngredientData *data)
 		{
 			// If this fails, it will still be eaten
 			if(game->cookingScript)
-				game->cookingScript->call("useIngredient", data->name.c_str(), &eaten);
+				game->cookingScript->call("useIngredient", data.name.c_str(), &eaten);
 		}
 		break;
 		default:
 		{
-			char str[256];
-			sprintf((char*)&str, "ingredient effect not defined, index[%d]", int(useType));
-			errorLog(str);
+			std::ostringstream os;
+			os << "ingredient effect not defined, index " << int(useType);
+			errorLog(os.str());
 			eaten = false;
 		}
 		break;
 		}
 	}
 	return eaten;
-}
-
-std::string Continuity::getIngredientAffectsString(IngredientData *data)
-{
-	return getAllIEString(data);
-}
-
-void Continuity::loadTreasureData()
-{
-	treasureData.clear();
-
-	std::string line, gfx, file;
-	int num, use;
-	float sz;
-	bool found = false;
-	if (dsq->mod.isActive())
-	{
-		file = dsq->mod.getPath() + "treasures.txt";
-		if(exists(file))
-			found = true;
-	}
-
-	if(!found)
-		file = "data/treasures.txt";
-
-	debugLog("Load treasures: " + file);
-	InStream in2(file.c_str());
-	while (std::getline(in2, line))
-	{
-		std::istringstream is(line);
-		is >> num >> gfx >> sz >> use;
-		if (sz == 0)
-			sz = 1;
-		TreasureDataEntry d;
-		d.gfx = gfx;
-		d.sz = sz;
-		d.use = use;
-		treasureData[num] = d;
-	}
-	in2.close();
-}
-
-void Continuity::clearIngredientData()
-{
-	for (IngredientDatas::iterator i = ingredientData.begin(); i != ingredientData.end(); ++ i)
-	{
-		delete *i;
-	}
-	ingredientData.clear();
-}
-
-void Continuity::loadIngredientData()
-{
-	if(ingredients.size())
-	{
-		debugLog("Can't reload ingredient data, inventory is not empty");
-		return; // ... because otherwise there would be dangling pointers and it would crash.
-	}
-
-	clearIngredientData();
-	ingredientDisplayNames.clear();
-	recipes.clear();
-
-	loadIngredientDisplayNames("data/ingredientnames.txt");
-
-	std::string fname = localisePath("data/ingredientnames.txt");
-	loadIngredientDisplayNames(fname);
-
-	if(dsq->mod.isActive())
-	{
-		fname = localisePath(dsq->mod.getPath() + "ingredientnames.txt", dsq->mod.getPath());
-		loadIngredientDisplayNames(fname);
-	}
-
-	if(dsq->mod.isActive())
-	{
-		//load mod ingredients
-		loadIngredientData(dsq->mod.getPath() + "ingredients.txt");
-	}
-
-	//load ingredients for the main game
-	if(ingredientData.empty() && recipes.empty())
-	{
-		loadIngredientData("data/ingredients.txt");
-	}
-}
-
-void Continuity::loadIngredientData(const std::string &file)
-{
-	debugLog("Load ingredient data: " + file);
-
-	std::string line, name, gfx, type, effects;
-
-	clearIngredientData();
-	recipes.clear();
-
-	InStream in(file.c_str());
-
-	bool recipes = false;
-	bool extradata = false;
-	while (std::getline(in, line))
-	{
-		std::istringstream inLine(line);
-
-		inLine >> name;
-
-		if (name == "==Recipes==")
-		{
-			recipes = true;
-			break;
-		}
-		else if(name == "==Extra==")
-		{
-			extradata = true;
-			break;
-		}
-		inLine >> gfx >> type;
-
-		std::getline(inLine, effects);
-
-		IngredientData *data = new IngredientData(name, gfx, getIngredientTypeFromName(type));
-
-		if (!effects.empty())
-		{
-			size_t p1 = effects.find("(");
-			size_t p2 = effects.find(")");
-			if (p1 != std::string::npos && p2 != std::string::npos)
-			{
-				effects = effects.substr(p1+1, p2-(p1+1));
-				std::istringstream fxLine(effects);
-				std::string bit;
-				while (fxLine >> bit)
-				{
-					IngredientEffect fx;
-
-					if (bit.find("eat:") != std::string::npos)
-					{
-						int pos = bit.find(':')+1;
-						fx.string = bit.substr(pos, bit.size()-pos);
-						fx.type = IET_EAT;
-					}
-					else if (bit.find("yum") != std::string::npos)
-					{
-						fx.type = IET_YUM;
-					}
-					else if (bit.find("petpower") != std::string::npos)
-					{
-						fx.type = IET_PETPOWER;
-					}
-					else if (bit.find("web") != std::string::npos)
-					{
-						fx.type = IET_WEB;
-					}
-					else if (bit.find("energy") != std::string::npos)
-					{
-						fx.type = IET_ENERGY;
-					}
-					else if (bit.find("poison") != std::string::npos)
-					{
-						fx.type = IET_POISON;
-					}
-					else if (bit.find("blind") != std::string::npos)
-					{
-						fx.type = IET_BLIND;
-					}
-					else if (bit.find("allstatus") != std::string::npos)
-					{
-						fx.type = IET_ALLSTATUS;
-					}
-					else if (bit.find("maxhp") != std::string::npos)
-					{
-						fx.type = IET_MAXHP;
-					}
-					else if (bit.find("invincible") != std::string::npos)
-					{
-						fx.type = IET_INVINCIBLE;
-					}
-					else if (bit.find("trip") != std::string::npos)
-					{
-						fx.type = IET_TRIP;
-					}
-					else if (bit.find("defense") != std::string::npos)
-					{
-						fx.type = IET_DEFENSE;
-					}
-					else if (bit.find("speed") != std::string::npos)
-					{
-						fx.type = IET_SPEED;
-					}
-					else if (bit.find("random") != std::string::npos)
-					{
- 						fx.type = IET_RANDOM;
-					}
-					else if (bit.find("bite") != std::string::npos)
-					{
-						fx.type = IET_BITE;
-					}
-					else if (bit.find("fishPoison") != std::string::npos)
-					{
-						fx.type = IET_FISHPOISON;
-					}
-					else if (bit.find("regen") != std::string::npos)
-					{
-						fx.type = IET_REGEN;
-					}
-					else if (bit.find("light") != std::string::npos)
-					{
-						fx.type = IET_LIGHT;
-					}
-					else if (bit.find("hp") != std::string::npos)
-					{
-						fx.type = IET_HP;
-					}
-					else if (bit.find("li") != std::string::npos)
-					{
-						fx.type = IET_LI;
-					}
-					else if (bit.find("script") != std::string::npos)
-					{
-						fx.type = IET_SCRIPT;
-					}
-
-					size_t c = 0;
-					while (c < bit.size())
-					{
-						if (bit[c] == '+')
-							fx.magnitude += 1;
-						else if (bit[c] == '-')
-							fx.magnitude -= 1;
-						else if (bit[c] == '~')
-							fx.magnitude += 0.1f;
-						c++;
-					}
-					data->effects.push_back(fx);
-				}
-			}
-		}
-
-		ingredientData.push_back(data);
-	}
-
-	if(extradata)
-	{
-		while (std::getline(in, line))
-		{
-			SimpleIStringStream inLine(line.c_str(), SimpleIStringStream::REUSE);
-			int maxAmount = MAX_INGREDIENT_AMOUNT;
-			int rotKind = 1;
-			inLine >> name >> maxAmount >> rotKind;
-			if (name == "==Recipes==")
-			{
-				recipes = true;
-				break;
-			}
-			IngredientData *data = getIngredientDataByName(name);
-			if(!data)
-			{
-				errorLog("Specifying data for undefined ingredient: " + name);
-				continue;
-			}
-
-			data->maxAmount = maxAmount;
-			data->rotKind = rotKind;
-		}
-	}
-
-	if (recipes)
-	{
-		bool quitNext = false;
-
-		int index=0;
-		Recipe r;
-		while (in >> name)
-		{
-			if (name == "+")
-			{
-				continue;
-			}
-			else if (name == "=")
-			{
-				quitNext = true;
-				continue;
-			}
-			else
-			{
-				if (quitNext)
-				{
-					r.result = name;
-					r.resultDisplayName = getIngredientDisplayName(name);
-				}
-				else
-				{
-					IngredientType it = getIngredientTypeFromName(name);
-					if (it == IT_NONE)
-					{
-						r.addName(name);
-					}
-					else
-					{
-						r.addType(it, name);
-					}
-				}
-			}
-
-			if (quitNext)
-			{
-				r.index = index;
-				this->recipes.push_back(r);
-				r.clear();
-				quitNext = false;
-				index++;
-			}
-		}
-	}
-	in.close();
-}
-
-void Continuity::loadIngredientDisplayNames(const std::string& file)
-{
-	debugLog("Load ingredient display names: " + file);
-	InStream in(file);
-	if (!in)
-		return;
-
-	std::string line, name, text;
-	while (std::getline(in, line))
-	{
-		size_t pos = line.find(' ');
-		if (pos == std::string::npos)
-			continue;
-		name = line.substr(0, pos);
-		text = line.substr(pos + 1);
-		ingredientDisplayNames[name] = text;
-	}
 }
 
 void Continuity::learnFormUpgrade(FormUpgradeType form)
@@ -1202,195 +623,9 @@ std::string Continuity::getInternalFormName()
 	return "";
 }
 
-void Continuity::loadIntoSongBank(const std::string &file)
-{
-	debugLog("Load songbank: " + file);
-	if(!exists(file))
-		return;
-
-	XMLDocument doc;
-	XMLError err = readXML(file, doc);
-	if(err == XML_ERROR_EMPTY_DOCUMENT)
-		return;
-	if(err != XML_SUCCESS)
-	{
-		errorLog("Failed to load song bank: Malformed XML");
-		return;
-	}
-
-	XMLElement *song = doc.FirstChildElement("Song");
-	while (song)
-	{
-		Song s;
-
-		if (song->Attribute("notes"))
-		{
-			std::string strng = song->Attribute("notes");
-			std::istringstream is(strng);
-			int note = 0;
-			while (is >> note)
-			{
-				s.notes.push_back(note);
-			}
-		}
-
-		if (song->Attribute("script"))
-		{
-			s.script = atoi(song->Attribute("script"));
-		}
-
-		int slot = -1;
-		if (song->Attribute("slot"))
-		{
-			slot = atoi(song->Attribute("slot"));
-			if (slot != -1)
-			{
-				if (song->Attribute("description"))
-				{
-					songSlotDescriptions[slot] = song->Attribute("description");
-				}
-				if (song->Attribute("vox"))
-				{
-					songSlotVox[slot] = song->Attribute("vox");
-				}
-			}
-		}
-		int idx = atoi(song->Attribute("idx"));
-		songBank[idx] = s;
-		if (slot != -1)
-		{
-			songSlotsToType[slot] = idx;
-			songTypesToSlot[idx] = slot;
-		}
-		if (song->Attribute("name"))
-		{
-			songSlotNames[slot] = song->Attribute("name");
-		}
-		song = song->NextSiblingElement("Song");
-	}
-}
-
-void Continuity::loadSongBank()
-{
-	songSlotDescriptions.clear();
-	songSlotVox.clear();
-	songSlotsToType.clear();
-	songTypesToSlot.clear();
-	songSlotNames.clear();
-	songBank.clear();
-
-	loadIntoSongBank(localisePath("data/songs.xml"));
-
-	if (dsq->mod.isActive())
-	{
-		loadIntoSongBank(localisePath(dsq->mod.getPath() + "scripts/songs.xml", dsq->mod.getPath()));
-	}
-}
-
-int Continuity::getSongTypeBySlot(size_t slot)
-{
-	return songSlotsToType[slot];
-}
-
-int Continuity::getSongSlotByType(int type)
-{
-	return songTypesToSlot[type];
-}
-
-std::string Continuity::getDescriptionForSongSlot(int songSlot)
-{
-	return songSlotDescriptions[songSlot];
-}
-
-std::string Continuity::getVoxForSongSlot(int songSlot)
-{
-	return songSlotVox[songSlot];
-}
-
-EatData *Continuity::getEatData(const std::string &name)
-{
-	for (size_t i = 0; i < eats.size(); i++)
-	{
-		if (eats[i].name == name)
-			return &eats[i];
-	}
-	return 0;
-}
-
-void Continuity::loadEatBank()
-{
-	eats.clear();
-
-	std::string file;
-	bool found = false;
-	if (dsq->mod.isActive())
-	{
-		file = dsq->mod.getPath() + "eats.txt";
-		if(exists(file))
-			found = true;
-	}
-
-	if(!found)
-		file = "data/eats.txt";
-
-	debugLog("Load eats: " + file);
-	InStream inf(file.c_str());
-
-	EatData curData;
-	std::string read;
-	while (inf >> read)
-	{
-		if (read.find(':')!=std::string::npos)
-		{
-			if (!curData.name.empty())
-			{
-				eats.push_back(curData);
-				debugLog("added eats: " + curData.name);
-			}
-			std::string name = read.substr(1, read.length());
-			EatData e;
-			curData = e;
-			curData.name = name;
-		}
-		else
-		{
-			if (!read.empty())
-			{
-				std::string eq, data;
-				inf >> eq;
-				std::getline(inf, data);
-				std::istringstream is(data);
-				if (read == "Shot")
-				{
-					is >> curData.shot;
-				}
-				else if (read == "AmmoUnitSize")
-				{
-					is >> curData.ammoUnitSize;
-					curData.ammo = curData.ammoUnitSize;
-				}
-				else if (read == "GetUnits")
-				{
-					is >> curData.getUnits;
-				}
-				else if (read == "Health")
-				{
-					is >> curData.health;
-				}
-			}
-		}
-	}
-	inf.close();
-}
-
 bool Continuity::hasLi()
 {
 	return (getFlag(FLAG_LI) == 100);
-}
-
-std::string Continuity::getSongNameBySlot(int slot)
-{
-	return songSlotNames[slot];
 }
 
 void Continuity::toggleLiCombat(bool t)
@@ -1414,17 +649,12 @@ void Continuity::warpLiToAvatar()
 	}
 }
 
-Song *Continuity::getSongByIndex(int idx)
-{
-	return &songBank[idx];
-}
-
 void Continuity::castSong(int num)
 {
 	if (!dsq->continuity.hasSong((SongType)num)) return;
 	Entity *selected = game->avatar;
 
-	Song *song = getSongByIndex(num);
+	Song *song = gamedata.getSongByIndex(num);
 	if (!song)
 	{
 		std::ostringstream os;
@@ -1435,7 +665,7 @@ void Continuity::castSong(int num)
 
 	float et = 0.5;
 	std::ostringstream os;
-	os << "Song/SongSlot-" << dsq->continuity.getSongSlotByType(num);
+	os << "Song/SongSlot-" << gamedata.getSongSlotByType(num);
 	PauseQuad *effect = new PauseQuad();
 	effect->pauseLevel = 1;
 	effect->setTexture(os.str());
@@ -1455,10 +685,11 @@ void Continuity::castSong(int num)
 	game->addRenderObject(effect, LR_PARTICLES);
 
 
-	// song->script == 0: internal handler only
-	// song->script == 1: script handler only
-	// song->script == 2: both
-	if (song->script)
+	// script == 0: internal handler only
+	// script == 1: script handler only
+	// script == 2: both
+	const int script = song ? song->script : 0;
+	if (script)
 	{
 		if (dsq->mod.isActive())
 			dsq->runScriptNum(dsq->mod.getPath() + "scripts/songs.lua", "castSong", num);
@@ -1466,7 +697,7 @@ void Continuity::castSong(int num)
 			dsq->runScriptNum("songs.lua", "castSong", num);
 	}
 
-	if (song->script != 1)
+	if (script != 1)
 	{
 		switch((SongType)num)
 		{
@@ -1513,7 +744,7 @@ void Continuity::castSong(int num)
 		case SONG_LI:
 			if (!dsq->continuity.hasLi() && dsq->continuity.getFlag(FLAG_LI) > 100)
 			{
-				dsq->emote.playSfx(EMOTE_NAIJASADSIGH);
+				gamedata.emote.playSfx(EMOTE_NAIJASADSIGH);
 			}
 			// HACK: when you first get li, the li pointer won't be set
 			if (game->li && game->avatar->isUnderWater() && dsq->continuity.hasLi())
@@ -1675,13 +906,14 @@ int Continuity::checkSongAssisted(const Song &s)
 	shortenSong(song, 64);
 
 	std::vector<SongCheck> songChecks;
-	for (size_t c = 0; c < songBank.size(); c++)
+	for (size_t c = 0; c < gamedata.songBank.size(); c++)
 	{
-		int i = songSlotsToType[c];
+		int i = gamedata.getSongTypeBySlot(c);
 		if (knowsSong[i])
 		{
-			Song *s = &songBank[i];
-			songChecks.push_back(SongCheck(i, s));
+			Song *s = gamedata.getSongByIndex(i);
+			if (s)
+				songChecks.push_back(SongCheck(i, s));
 		}
 	}
 	for (size_t i = 0; i < songChecks.size(); i++)
@@ -1764,13 +996,13 @@ int Continuity::checkSong(const Song &song)
 	bool knowAllSongs = false;
 	// way too long song
 	if (song.notes.size() > 64) return SONG_NONE;
-	for (size_t c = 0; c < songBank.size(); c++)
+	for (size_t c = 0; c < gamedata.songBank.size(); c++)
 	{
-		int i = songSlotsToType[c];
+		int i = gamedata.getSongTypeBySlot(c);
 		if ((knowAllSongs || knowsSong[i]))
 		{
-			Song *s = &songBank[i];
-			if (s->notes.empty()) continue;
+			Song *s = gamedata.getSongByIndex(i);
+			if (!s || s->notes.empty()) continue;
 			size_t j = 0;
 
 			{
@@ -1825,16 +1057,6 @@ void Continuity::getHoursMinutesSeconds(int *hours, int *minutes, int *seconds)
 bool Continuity::hasSong(int song)
 {
 	return knowsSong[song];
-}
-
-std::string Continuity::getIngredientGfx(const std::string &name)
-{
-	IngredientData *i = getIngredientDataByName(name);
-	if (i)
-	{
-		return i->gfx;
-	}
-	return "";
 }
 
 void Continuity::update(float dt)
@@ -2153,20 +1375,13 @@ void Continuity::initAvatar(Avatar *a)
 	a->skeletalSprite.animate(a->getIdleAnimName(), -1, 0);
 }
 
-void Continuity::spawnAllIngredients(const Vector &position)
-{
-	for (size_t i = 0; i < ingredientData.size(); i++)
-	{
-		game->spawnIngredient(ingredientData[i]->name, position, 4, 0);
-	}
-}
-
 void Continuity::removeEmptyIngredients()
 {
 	for (IngredientDatas::iterator i = ingredients.begin(); i != ingredients.end();)
 	{
-		IngredientData *data = *i;
-		if (data->amount == 0 && data->held <= 0)
+		const IngredientData &data = **i;
+		IngredientAmount& a = getIngredientAmount(data);
+		if (a.amount == 0 && a.held <= 0)
 		{
 			i = ingredients.erase(i);
 		}
@@ -2198,37 +1413,6 @@ void Continuity::setFlag(std::string flag, int v)
 }
 
 
-
-void Continuity::loadPetData()
-{
-	debugLog("Load pet data...");
-	petData.clear();
-	InStream in("data/pets.txt");
-	std::string read;
-	while (std::getline(in, read))
-	{
-		int num=0;
-		PetData p;
-		std::istringstream is(read);
-		is >> num >> p.namePart;
-		petData.push_back(p);
-	}
-	in.close();
-}
-
-PetData *Continuity::getPetData(size_t idx)
-{
-	if (idx >= petData.size())
-	{
-		std::ostringstream os;
-		os << "getPetData(" << idx << ") index out of range";
-		debugLog(os.str());
-		return 0;
-
-	}
-
-	return &petData[idx];
-}
 
 bool Continuity::isStory(float v)
 {
@@ -2508,8 +1692,8 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 	std::ostringstream ingrNames;
 	for (size_t i = 0; i < ingredients.size(); i++)
 	{
-		IngredientData *data = ingredients[i];
-		ingrNames << data->name << " " << data->amount << " ";
+		const IngredientData *data = ingredients[i];
+		ingrNames << data->name << " " << getIngredientAmount(*data).amount << " ";
 	}
 	startData->SetAttribute("ingrNames", ingrNames.str().c_str());
 
@@ -2517,15 +1701,15 @@ void Continuity::saveFile(int slot, Vector position, unsigned char *scrShotData,
 	std::ostringstream ingrOs;
 	for (size_t i = 0; i < ingredients.size(); i++)
 	{
-		IngredientData *data = ingredients[i];
-		ingrOs << data->getIndex() << " " << data->amount << " ";
+		const IngredientData *data = ingredients[i];
+		ingrOs << data->id << " " << getIngredientAmount(*data).amount << " ";
 	}
 	startData->SetAttribute("ingr", ingrOs.str().c_str());
 
 	std::ostringstream recOs;
-	for (size_t i = 0; i < recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.recipes.size(); i++)
 	{
-		recOs << recipes[i].isKnown() << " ";
+		recOs << isRecipeKnown(gamedata.recipes[i]) << " ";
 	}
 	startData->SetAttribute("rec", recOs.str().c_str());
 
@@ -3042,11 +2226,11 @@ bool Continuity::loadFile(int slot)
 			{
 				int amount=0;
 				is >> amount;
-				IngredientData *data = getIngredientDataByName(name);
+				const IngredientData *data = gamedata.getIngredientDataByName(name);
 				if (data)
 				{
-					data->amount = 0;
-					pickupIngredient(data, amount, false);
+					getIngredientAmount(*data).amount = 0;
+					pickupIngredient(*data, amount, false);
 				}
 			}
 		}
@@ -3058,11 +2242,11 @@ bool Continuity::loadFile(int slot)
 			{
 				int amount=0;
 				is >> amount;
-				IngredientData *data = getIngredientDataByIndex(idx);
+				const IngredientData *data = gamedata.getIngredientDataById(idx);
 				if (data)
 				{
-					data->amount = 0;
-					pickupIngredient(data, amount, false);
+					getIngredientAmount(*data).amount = 0;
+					pickupIngredient(*data, amount, false);
 				}
 			}
 		}
@@ -3071,12 +2255,12 @@ bool Continuity::loadFile(int slot)
 		{
 			std::istringstream is(startData->Attribute("rec"));
 
-			for (size_t i = 0; i < recipes.size(); i++)
+			for (size_t i = 0; i < gamedata.recipes.size(); i++)
 			{
 				bool known = false;
 				is >> known;
 				if (known)
-					recipes[i].learn();
+					knownRecipes.insert(gamedata.recipes[i].index);
 			}
 		}
 
@@ -3478,10 +2662,17 @@ void Continuity::entityDied(Entity *eDead)
 	}
 }
 
+void Continuity::clearIngredientProgress()
+{
+	ingredientAmounts.clear();
+	ingredientAmounts.resize(gamedata.getIngredientDataSize());
+	knownRecipes.clear();
+}
+
 void Continuity::learnRecipe(Recipe *r, bool effects)
 {
-	bool k = r->isKnown();
-	r->learn();
+	bool k = isRecipeKnown(*r);
+	knownRecipes.insert(r->index);
 
 	std::ostringstream os;
 	os << "learned recipe: " << r->result << " @ idx: " << r->index;
@@ -3493,11 +2684,11 @@ void Continuity::learnRecipe(Recipe *r, bool effects)
 
 void Continuity::learnRecipe(const std::string &result, bool effects)
 {
-	for (size_t i = 0; i < recipes.size(); i++)
+	for (size_t i = 0; i < gamedata.recipes.size(); i++)
 	{
-		if (nocasecmp(recipes[i].result, result)==0)
+		if (nocasecmp(gamedata.recipes[i].result, result)==0)
 		{
-			learnRecipe(&recipes[i], effects);
+			learnRecipe(&gamedata.recipes[i], effects);
 			return;
 		}
 	}
@@ -3535,10 +2726,6 @@ void Continuity::reset()
 	lightTimer.stop();
 	petPowerTimer.stop();
 
-	loadTreasureData();
-
-	dsq->loadStringBank();
-
 	gems.clear();
 	beacons.clear();
 
@@ -3546,11 +2733,7 @@ void Continuity::reset()
 
 	naijaEats.clear();
 	foodSortType = 0;
-	ingredients.clear();
-
-	loadIngredientData(); // must be after clearing ingredients
-
-	loadPetData();
+	clearIngredientProgress();
 
 	formUpgrades.clear();
 
@@ -3563,15 +2746,8 @@ void Continuity::reset()
 
 	entityFlags.clear();
 	knowsSong.clear();
-	loadSongBank();
-	loadEatBank();
-	dsq->loadTileEffects();
 	form = FORM_NORMAL;
 	costume = "";
-	dsq->emote.load("data/naijaemote.txt");
-
-
-
 	worldType = WT_NORMAL;
 
 	zoom = Vector(1,1,0);
@@ -3586,17 +2762,6 @@ void Continuity::reset()
 	maxHealth = 5;
 	health = maxHealth;
 
-	speedTypes.clear();
-	debugLog("Load speedtypes...");
-	InStream inFile("data/speedtypes.txt");
-	int n;
-	float spd;
-	while (inFile >> n)
-	{
-		inFile >> spd;
-		speedTypes.push_back(spd);
-	}
-
 
 	if (!dsq->mod.isActive())
 	{
@@ -3606,18 +2771,6 @@ void Continuity::reset()
 	initFoodSort();
 
 	core->resetTimer();
-}
-
-float Continuity::getSpeedType(size_t speedType)
-{
-	if (speedType >= speedTypes.size())
-	{
-		std::ostringstream os;
-		os << "speedType: " << speedType << " out of range";
-		debugLog(os.str());
-		return 0;
-	}
-	return speedTypes[speedType];
 }
 
 void Continuity::achieve(const std::string &achievement)

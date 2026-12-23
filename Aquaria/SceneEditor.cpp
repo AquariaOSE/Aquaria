@@ -74,10 +74,10 @@ void SelectedEntity::setIndex(int idx)
 	{
 		nameBased = false;
 		typeListIndex = idx;
-		index = game->entityTypeList[idx].idx;
-		prevGfx = game->entityTypeList[idx].prevGfx;
-		prevScale = game->entityTypeList[idx].prevScale;
-		name = game->entityTypeList[idx].name;
+		index = gamedata.entityTypeList[idx].idx;
+		prevGfx = gamedata.entityTypeList[idx].prevGfx;
+		prevScale = gamedata.entityTypeList[idx].prevScale;
+		name = gamedata.entityTypeList[idx].name;
 	}
 }
 
@@ -1935,10 +1935,10 @@ void SceneEditor::loadScene()
 		// HACK: reload stuff when (re-) loading a map this way
 		particleManager->loadParticleBank(dsq->particleBank1, dsq->particleBank2);
 		Shot::loadShotBank(dsq->shotBank1, dsq->shotBank2);
-		game->loadEntityTypeList();
-		dsq->loadTileEffects();
-		dsq->continuity.loadSongBank();
-		dsq->loadStringBank();
+		gamedata.loadEntityTypeList();
+		gamedata.loadTileEffects();
+		gamedata.loadSongBank();
+		gamedata.loadStringBank();
 	}
 }
 
@@ -1995,12 +1995,12 @@ void createEntityPage()
 	se_grad->alpha.interpolateTo(0.8f, 0.2f);
 	game->addRenderObject(se_grad, LR_HUD);
 
-	EntityGroup &group = game->entityGroups[game->sceneEditor.entityPageNum];
+	EntityGroup &group = gamedata.entityGroups[game->sceneEditor.entityPageNum];
 
 	for (size_t i = 0; i < group.entities.size(); i++)
 	{
 		EntityGroupEntity ent = group.entities[i];
-		EntityClass *ec = game->getEntityClassForEntityType(ent.name);
+		EntityClass *ec = gamedata.getEntityClassForEntityType(ent.name);
 		if (!ec && !dsq->mod.isActive())
 		{
 			errorLog("Entity Page List Error: Typo in Entities.txt?");
@@ -2009,9 +2009,9 @@ void createEntityPage()
 		if (ec)
 		{
 			size_t j=0;
-			for (j = 0; j < game->entityTypeList.size(); j++)
+			for (j = 0; j < gamedata.entityTypeList.size(); j++)
 			{
-				if (ec->idx == game->entityTypeList[j].idx)
+				if (ec->idx == gamedata.entityTypeList[j].idx)
 					break;
 			}
 			type = j;
@@ -2055,7 +2055,7 @@ void createEntityPage()
 void nextEntityPage()
 {
 	game->sceneEditor.entityPageNum++;
-	if (game->sceneEditor.entityPageNum >= game->entityGroups.size())
+	if (game->sceneEditor.entityPageNum >= gamedata.entityGroups.size())
 		game->sceneEditor.entityPageNum = 0;
 
 	createEntityPage();
@@ -2065,8 +2065,8 @@ void nextEntityPage()
 void prevEntityPage()
 {
 	game->sceneEditor.entityPageNum--;
-	if (game->sceneEditor.entityPageNum >= game->entityGroups.size())
-		game->sceneEditor.entityPageNum = game->entityGroups.size()-1;
+	if (game->sceneEditor.entityPageNum >= gamedata.entityGroups.size())
+		game->sceneEditor.entityPageNum = gamedata.entityGroups.size()-1;
 
 	createEntityPage();
 }
@@ -2504,7 +2504,7 @@ void SceneEditor::update(float dt)
 		if (core->getNestedMains() > 1) return;
 
 		autoSaveTimer += dt;
-		if (autoSaveTimer > vars->autoSaveTime && state == ES_SELECTING)
+		if (autoSaveTimer > gamedata.v.autoSaveTime && state == ES_SELECTING)
 		{
 			autoSaveTimer = 0;
 			std::ostringstream os;
@@ -2517,7 +2517,7 @@ void SceneEditor::update(float dt)
 			}
 
 			autoSaveFile++;
-			if (autoSaveFile > vars->autoSaveFiles)
+			if (autoSaveFile > gamedata.v.autoSaveFiles)
 				autoSaveFile = 0;
 		}
 

@@ -1,0 +1,142 @@
+#ifndef AQUARIA_GAMEDATA_H
+#define AQUARIA_GAMEDATA_H
+
+#include <map>
+#include <string>
+#include <vector>
+#include "GameEnums.h"
+#include "GameStructs.h"
+
+enum GameEffectTimes
+{
+	webBitTime		= 2,
+	defenseTime		= 15,
+	speedTime		= 30,
+	biteTime		= 30,
+	fishPoisonTime	= 30,
+	energyTime		= 45,
+	webTime			= 8,
+	petPowerTime	= 30,
+	lightTime		= 60
+};
+
+class GameplayVariables
+{
+public:
+	int maxSlowSwimSpeed, maxSwimSpeed, maxBurstSpeed, maxDodgeSpeed, maxWallJumpSpeed, maxWallJumpBurstSpeed;
+	int maxDreamWorldSpeed;
+	int autoSaveTime, autoSaveFiles;
+	int afterEffectsXDivs, afterEffectsYDivs;
+	int frictionForce, maxSpringSpeed;
+	int grabSpringPlantVelCap;
+	float springTime;
+	float zoomStop, zoomMove, zoomNaija;
+	float jumpVelocityMod;
+	float dodgeTime;
+	float initialId, initialEgo, initialSuperEgo;
+	int unusedFPSSmoothing;
+	float defaultCameraLerpDelay;
+	int maxOutOfWaterSpeed;
+	float entityDamageTime, pushTime, avatarDamageTime;
+	void load();
+};
+
+// Holds any external data the game loads on startup
+
+class GameData
+{
+public:
+	~GameData();
+
+	void load(); // everything that is reloaded on Continuity::reset()
+
+	void loadTreasureData();
+	void loadIngredientData();
+	void loadSongBank();
+	void loadEatBank();
+	void loadPetData();
+	void loadEmoteData();
+	void loadSpeedTypes();
+	void loadEntityTypeList();
+	void loadTileEffects();
+	void loadStringBank();
+
+	const IngredientData *getIngredientDataByName(const std::string &name) const;
+	const IngredientData *getIngredientDataById(int id) const;
+	size_t getIngredientDataSize() const;
+	IngredientType getIngredientTypeFromName(const std::string &name) const;
+	std::string getIngredientDisplayName(const std::string& name) const;
+	std::string getIngredientGfx(const std::string &name) const;
+	std::string getIngredientTexture(const std::string &name) const; // includes path; fallback if invalid
+
+	std::string getIEString(const IngredientData& data, size_t i) const;
+	std::string getAllIEString(const IngredientData& data) const;
+
+	Song *getSongByIndex(int idx);
+	int getSongTypeBySlot(size_t slot) const;
+	int getSongSlotByType(int type) const;
+	std::string getSongNameBySlot(int slot) const;
+	std::string getDescriptionForSongSlot(int songSlot) const;
+	std::string getVoxForSongSlot(int songSlot) const;
+
+	EatData *getEatData(const std::string &name);
+	TreasureDataEntry getTreasureData(int idx) const;
+	PetData *getPetData(size_t idx);
+	float getSpeedType(size_t speedType);
+
+	EntityClass *getEntityClassForEntityType(const std::string &type);
+	int getIdxForEntityType(const std::string& type);
+
+	GameplayVariables v;
+
+	typedef std::map<int, Song> SongMap;
+	SongMap songBank;
+	std::map<int, int> songSlotsToType;
+	std::map<int, int> songTypesToSlot;
+	std::map<int, std::string> songSlotDescriptions;
+	std::map<int, std::string> songSlotNames;
+	std::map<int, std::string> songSlotVox;
+
+	typedef std::vector<Recipe> Recipes;
+	Recipes recipes;
+
+	std::vector<PetData> petData;
+
+	typedef std::map<int, TreasureDataEntry> TreasureData;
+	TreasureData treasureData;
+
+	typedef std::vector<EntityClass> EntityTypeList;
+	EntityTypeList entityTypeList;
+	EntityGroups entityGroups;
+	Emote emote;
+
+private:
+	void loadIngredientData(const std::string &file);
+	void loadIngredientDisplayNames(const std::string& file);
+	void loadIntoSongBank(const std::string &file);
+	void clearIngredientData();
+
+	std::vector<EatData> eats;
+	std::vector<float> speedTypes;
+	IngredientDatas ingredientData; // all possible ingredients
+
+	typedef std::map<std::string,std::string> IngredientNameMap;
+	IngredientNameMap ingredientDisplayNames;
+
+	enum LoadFlags
+	{
+		LOAD_BASE_ONLY = 0,
+		LOAD_LOCALISE = 1,
+		LOAD_CHECKMOD = 2,
+		LOAD_FATAL = 4
+	};
+
+	std::string getDataFileName(const char *fn, unsigned loadflags, const char *modprefix = NULL);
+
+};
+
+
+extern GameData gamedata;
+
+
+#endif
