@@ -375,6 +375,11 @@ public:
 	Vector getRotatedDeg(float degrees) const;
 };
 
+// For drawing a wide line as a triangle strip: for each point, emit cur+offs[i], cur-offs[i] for each returned offset.
+// Returns the number of offsets: 1, or 2 for sharp corners.
+// At the ends of the line, pass cur as prev or next.
+size_t getWideLineOffsets(Vector (&offs)[2], const Vector& prev, const Vector& cur, const Vector& next, float halfWidth);
+
 
 class VectorPathNode
 {

@@ -136,7 +136,6 @@ private:
 	size_t verts;
 	void onRender(const RenderState& rs) const OVERRIDE
 	{
-		glLineWidth(1);
 		vbo.apply();
 
 		glColor4f(1, 1, 1, 1);
@@ -242,7 +241,6 @@ private:
 		if(vbo.size())
 		{
 			glColor4f(0, 1, 0, 1);
-			glLineWidth(3);
 			vbo.apply();
 			glDrawArrays(GL_LINES, 0, 2);
 		}

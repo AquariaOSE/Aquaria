@@ -254,7 +254,6 @@ void SplineGrid::onRender(const RenderState& rs) const
 
     const Vector wh2(width * 0.5f, height * 0.5f);
 
-    glLineWidth(2);
     if(_assistMode)
         glColor4f(0.0f, 0.3f, 1.0f, 0.4f);
     else
@@ -291,7 +290,6 @@ void SplineGrid::onRender(const RenderState& rs) const
 
     if(RenderObject::renderCollisionShape)
     {
-        glLineWidth(1);
         glColor4f(1.0f, 0.3f, 0.3f, 0.7f);
         glPushMatrix();
         glScalef(width, height, 1);

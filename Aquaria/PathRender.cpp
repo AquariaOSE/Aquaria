@@ -90,7 +90,6 @@ void PathRender::onUpdate(float dt)
 				dc.first = INDEXOF(p);
 				dc.count = n;
 				dc.mode = GL_LINE_STRIP;
-				dc.linewidth = 4;
 				for(size_t k = 0; k < n; ++k)
 				{
 					const PathNode *nd = &P->nodes[k];
@@ -137,7 +136,6 @@ void PathRender::onUpdate(float dt)
 					dc.mode = GL_LINE_LOOP;
 					dc.color = Vector(1, 1, 1);
 					dc.alpha = 0.3f;
-					dc.linewidth = 1;
 					// count is still 4
 					drawcalls.push_back(dc);
 					break;
@@ -166,16 +164,6 @@ void PathRender::onRender(const RenderState& rs) const
 	for(size_t i = 0; i < n; ++i)
 	{
 		const DrawCallParams& dc = drawcalls[i];
-		switch(dc.mode)
-		{
-			case GL_LINE_LOOP:
-			case GL_LINE_STRIP:
-			case GL_LINES:
-				glLineWidth(dc.linewidth);
-			default:
-				break;
-		}
-
 		glColor4f(dc.color.x, dc.color.y, dc.color.z, dc.alpha);
 		glDrawArrays(dc.mode, dc.first, dc.count);
 	}

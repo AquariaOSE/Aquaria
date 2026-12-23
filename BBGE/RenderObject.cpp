@@ -535,8 +535,6 @@ void RenderObject::debugRenderPaths() const
 	if(!N)
 		return;
 
-	glLineWidth(4);
-
 	glColor4f(1.0f, 1.0f, 1.0f, 0.5f);
 	glBindTexture(GL_TEXTURE_2D, 0);
 

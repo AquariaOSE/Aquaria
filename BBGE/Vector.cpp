@@ -46,6 +46,32 @@ Vector Vector::getRotatedDeg(float degrees) const
 	return getRotatedRad(tinyvec::radians(degrees));
 }
 
+size_t getWideLineOffsets(Vector (&offs)[2], const Vector& prev, const Vector& cur, const Vector& next, float halfWidth)
+{
+	Vector in = cur - prev;
+	Vector out = next - cur;
+	in.normalize2D();
+	out.normalize2D();
+	if(in.isLength2DIn(0))
+		in = out;
+	else if(out.isLength2DIn(0))
+		out = in;
+
+	// Turns above 90 degrees: end one segment and start the next, both at full width. The strip fills the gap.
+	if(in.dot2D(out) < 0)
+	{
+		offs[0] = in.getPerpendicularLeft() * halfWidth;
+		offs[1] = out.getPerpendicularLeft() * halfWidth;
+		return 2;
+	}
+
+	Vector dir = in + out;
+	dir.normalize2D();
+	const float c = dir.dot2D(in);
+	offs[0] = c > 0 ? dir.getPerpendicularLeft() * (halfWidth / c) : Vector(); // 0 when all points are the same
+	return 1;
+}
+
 Vector Vector::FromDeg(float deg)
 {
 	const float r = tinyvec::radians(deg);

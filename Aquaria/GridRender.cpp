@@ -228,6 +228,8 @@ void GridRender::onRender(const RenderState& rs) const
 	glDrawArrays(GL_TRIANGLES, beginIdx, endIdx - beginIdx);
 }
 
+static const float SONGLINE_WIDTH = 3;
+
 SongLineRender::SongLineRender()
 	: vbo(GPUBUF_VERTEXBUF | GPUBUF_DYNAMIC)
 {
@@ -270,24 +272,35 @@ void SongLineRender::updateVBO()
 	if(N < 2)
 		return;
 
-	const size_t bytes = N * 6 * sizeof(float);
+	const size_t maxbytes = N * 4 * 6 * sizeof(float);
+	size_t used;
 	const size_t alphaLine = (N * 9) / 10;
 	const float alphaLineInv = 1.0f / float(alphaLine);
 	do
 	{
-		float *p = (float*)vbo.beginWrite(GPUBUFTYPE_VEC2_RGBA, bytes, GPUACCESS_DEFAULT);
+		float * const start = (float*)vbo.beginWrite(GPUBUFTYPE_VEC2_RGBA, maxbytes, GPUACCESS_DEFAULT);
+		float *p = start;
 		for (size_t i = 0; i < N; i++)
 		{
-			*p++ = pts[i].pt.x;
-			*p++ = pts[i].pt.y;
+			const Vector& pt = pts[i].pt;
+			Vector offs[2];
+			const size_t n = getWideLineOffsets(offs, pts[i ? i-1 : 0].pt, pt, pts[std::min(i+1, N-1)].pt, SONGLINE_WIDTH * 0.5f);
+			const float a = i < alphaLine ? float(i)*alphaLineInv : 1.0f;
+			for (size_t k = 0; k < 2 * n; k++)
+			{
+				const Vector v = (k & 1) ? pt - offs[k/2] : pt + offs[k/2];
+				*p++ = v.x;
+				*p++ = v.y;
 
-			*p++ = pts[i].color.x;
-			*p++ = pts[i].color.y;
-			*p++ = pts[i].color.z;
-			*p++ = i < alphaLine ? float(i)*alphaLineInv : 1.0f;
+				*p++ = pts[i].color.x;
+				*p++ = pts[i].color.y;
+				*p++ = pts[i].color.z;
+				*p++ = a;
+			}
 		}
+		used = (p - start) * sizeof(float);
 	}
-	while(!vbo.commitWrite());
+	while(!vbo.commitWrite(used));
 }
 
 void SongLineRender::onRender(const RenderState& rs) const
@@ -296,14 +309,7 @@ void SongLineRender::onRender(const RenderState& rs) const
 	if(N < 2)
 		return;
 
-	int w=core->getWindowWidth();
-
-	float ls = (4*w)/1024.0f;
-	if (ls < 0)
-		ls = 1;
-	glLineWidth(ls);
-
 	vbo.apply();
-	glDrawArrays(GL_LINE_STRIP, 0, N);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, vbo.size() / (6 * sizeof(float)));
 }
 

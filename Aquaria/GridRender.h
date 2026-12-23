@@ -105,7 +105,6 @@ protected:
 		unsigned mode; // GL_TRIANGLES, ...
 		unsigned first;
 		unsigned count;
-		float linewidth;
 		Vector color;
 		float alpha;
 	};

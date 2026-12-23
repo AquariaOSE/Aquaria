@@ -429,7 +429,6 @@ void DebugText::onRender(const RenderState& rs) const
 	const DebugFont& font = core->getDebugFont();
 
 	glBindTexture(GL_TEXTURE_2D, 0);
-	glLineWidth(1);
 
 	for (size_t i = 0; i < lines.size(); i++)
 	{

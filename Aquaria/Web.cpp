@@ -27,6 +27,8 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 Web::Webs Web::webs;
 
+static const float WEB_WIDTH = 4;
+
 Web::Web()
 	: RenderObject()
 	, vbo(GPUBUF_VERTEXBUF | GPUBUF_DYNAMIC)
@@ -154,33 +156,44 @@ void Web::updateVBO()
 	const size_t N = points.size();
 	if(!N)
 		return;
-	const size_t bytes = N * 2 * sizeof(float);
+	const size_t maxbytes = N * 4 * 2 * sizeof(float);
+	size_t used;
 
 	do
 	{
-		float *p = (float*)vbo.beginWrite(GPUBUFTYPE_VEC2, bytes, GPUACCESS_DEFAULT);
+		float * const start = (float*)vbo.beginWrite(GPUBUFTYPE_VEC2, maxbytes, GPUACCESS_DEFAULT);
+		float *p = start;
 
 		for (size_t i = 0; i < N; i++)
 		{
-			*p++ = points[i].x;
-			*p++ = points[i].y;
+			const Vector& pt = points[i];
+			Vector offs[2];
+			const size_t n = getWideLineOffsets(offs, points[i ? i-1 : 0], pt, points[std::min(i+1, N-1)], WEB_WIDTH * 0.5f);
+			for (size_t k = 0; k < n; k++)
+			{
+				*p++ = pt.x + offs[k].x;
+				*p++ = pt.y + offs[k].y;
+				*p++ = pt.x - offs[k].x;
+				*p++ = pt.y - offs[k].y;
+			}
 		}
+		used = (p - start) * sizeof(float);
 	}
-	while(!vbo.commitWrite());
+	while(!vbo.commitWrite(used));
 }
 
 void Web::onRender(const RenderState& rs) const
 {
-	size_t N = points.size();
-	if(!N)
+	// points may have been added since the last update
+	const size_t verts = vbo.size() / (2 * sizeof(float));
+	if(!verts)
 		return;
 
 	glBindTexture(GL_TEXTURE_2D, 0);
 	RenderObject::lastTextureApplied = 0;
 
-	glLineWidth(4);
 	glColor4f(1, 1, 1, 0.5f*alpha.x);
 
 	vbo.apply();
-	glDrawArrays(GL_LINE_STRIP, 0, N);
+	glDrawArrays(GL_TRIANGLE_STRIP, 0, verts);
 }

@@ -54,9 +54,6 @@ void TileRender::onRender(const RenderState& rs) const
 	if(storage.tiles.empty())
 		return;
 
-	if(renderBorders)
-		glLineWidth(2);
-
 	RenderState rx(rs);
 
 	// FIXME: this is such a hack. remove this once we pass matrices explicitly

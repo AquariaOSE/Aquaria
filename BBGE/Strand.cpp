@@ -120,7 +120,6 @@ void Strand::onUpdate(float dt)
 void Strand::onRender(const RenderState& rs) const
 {
 	glTranslatef(-position.x, -position.y, 0);
-	glLineWidth(1);
 
 	gpubuf.apply();
 	glDrawArrays(GL_LINE_STRIP, 0, GLsizei(points.size() + 1));

@@ -125,7 +125,6 @@ void Quad::_renderBorder(const RenderState& rs, Vector color, float borderalpha)
 		glDrawArrays(GL_POINTS, 4, 1);
 	}
 
-	glLineWidth(2);
 	glDrawArrays(GL_LINE_LOOP, 0, 4);
 	RenderObject::lastTextureApplied = 0;
 }
