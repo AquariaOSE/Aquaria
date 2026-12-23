@@ -223,6 +223,7 @@ protected:
 	bool inCreateAquarian;
 	InterpolatedVector oldGlobalScale;
 	PathRender *pathRender;
+	int storedMouseWheelChange;
 };
 
 #endif // AQUARIA_SCENEEDITOR_H

@@ -277,6 +277,7 @@ SceneEditor::SceneEditor() : ActionMapper(), on(false), inCreateAquarian(false)
 	autoSaveFile = 0;
 	selectedIdx = -1;
 	multi = NULL;
+	storedMouseWheelChange = 0;
 }
 
 void SceneEditor::setBackgroundGradient()
@@ -2070,6 +2071,7 @@ void prevEntityPage()
 
 void SceneEditor::selectEntityFromGroups()
 {
+	storedMouseWheelChange = 0;
 	createEntityPage();
 
 	placer->alpha = 0;
@@ -2109,6 +2111,19 @@ void SceneEditor::selectEntityFromGroups()
 		{
 			rd=!false;
 			prevEntityPage();
+		}
+
+		if(core->getShiftState())
+		{
+			// HACK: Ideally mouse wheel change should be an event so we can't miss it,
+			// since the wheel change may be swallowed in core->run(). This works around that
+			// so the wheel change isn't lost, but it's ugly.
+			int wheel = storedMouseWheelChange;
+			storedMouseWheelChange = 0;
+			if(wheel < 0)
+				nextEntityPage();
+			else if(wheel > 0)
+				prevEntityPage();
 		}
 
 		core->run(FRAME_TIME);
@@ -2498,7 +2513,12 @@ void SceneEditor::update(float dt)
 {
 	if (on)
 	{
-		if (core->getNestedMains() > 1) return;
+		if (core->getNestedMains() > 1)
+		{
+			if(int wheel = core->mouse.scrollWheelChange)
+				storedMouseWheelChange = wheel;
+			return;
+		}
 
 		autoSaveTimer += dt;
 		if (autoSaveTimer > gamedata.v.autoSaveTime && state == ES_SELECTING)
