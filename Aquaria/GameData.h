@@ -38,7 +38,7 @@ public:
 	float defaultCameraLerpDelay;
 	int maxOutOfWaterSpeed;
 	float entityDamageTime, pushTime, avatarDamageTime;
-	void load();
+	bool load(const std::string& path);
 };
 
 // Holds any external data the game loads on startup
@@ -141,7 +141,6 @@ private:
 		LOAD_BASE_ONLY = 0,
 		LOAD_LOCALISE = 1,
 		LOAD_CHECKMOD = 2,
-		LOAD_FATAL = 4
 	};
 
 	std::string getDataFileName(const char *fn, unsigned loadflags, const char *modprefix = NULL) const;

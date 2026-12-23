@@ -36,16 +36,16 @@ void GameData::load()
 
 void GameData::loadGameplayVariables()
 {
-	gameplayVars.load();
+	if(!gameplayVars.load(getDataFileName("variables.txt", LOAD_CHECKMOD)))
+		exit_error(stringbank.get(2017));
 }
 
-void GameplayVariables::load()
+bool GameplayVariables::load(const std::string& path)
 {
-	InStream inFile("data/variables.txt");
+	InStream inFile(path);
 	if(!inFile)
-	{
-		exit_error(stringbank.get(2017));
-	}
+		return false;
+
 	std::string s;
 	inFile >> s >> maxSlowSwimSpeed;
 	inFile >> s >> maxSwimSpeed;
@@ -75,6 +75,7 @@ void GameplayVariables::load()
 	inFile >> s >> defaultCameraLerpDelay;
 
 	inFile.close();
+	return true;
 }
 
 void GameData::loadTreasureData()
